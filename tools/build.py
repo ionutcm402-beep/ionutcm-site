@@ -15,6 +15,10 @@ OUT = os.path.join(ROOT, "public")
 SITE = "https://ionutcm.com"
 BRAND = "ionutcm"
 EMAIL = "contact@ionutcm.com"
+PHONE = "+44 7466 915457"
+PHONE_TEL = "+447466915457"
+TRADER = "Ionut Munteanu, trading as ionutcm"
+POSTAL = "49 Station Road, Polegate, East Sussex, BN26 6EA, United Kingdom"
 YEAR = 2026
 UPDATED = "2026-11-19"
 SCREEN_W, SCREEN_H = 780, 1688          # every screenshot is exported at this size (390 × 844 pt at 2×)
@@ -148,9 +152,9 @@ def footer():
       </div>
       <nav aria-label="Apps"><h2>Apps</h2><ul>{app_links}<li><a href="/apps">All apps</a></li></ul></nav>
       <nav aria-label="Legal"><h2>Legal</h2><ul>{legal}<li><a href="/privacy">Website privacy</a></li></ul></nav>
-      <div><h2>Contact</h2><ul><li><a href="/support">Support</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="/about">About</a></li></ul></div>
+      <div><h2>Contact</h2><ul><li><a href="/support">Support</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="tel:{PHONE_TEL}">{PHONE}</a></li><li><a href="/about">About</a></li></ul></div>
     </div>
-    <p class="footer-base">© {YEAR} {BRAND}. Independent apps made in the UK.</p>
+    <p class="footer-base">© {YEAR} {BRAND}. Independent apps made in the UK.<br>{e(TRADER)} · {e(POSTAL)} (postal address only, not an office you can visit)</p>
   </div>
 </footer>'''
 

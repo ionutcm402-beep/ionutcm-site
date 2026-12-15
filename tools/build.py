@@ -19,8 +19,8 @@ PHONE = "+44 7466 915457"
 PHONE_TEL = "+447466915457"
 TRADER = "Ionut-Catalin Munteanu, trading as ionutcm"
 POSTAL = "49 Station Road, Polegate, East Sussex, BN26 6EA, United Kingdom"
-YEAR = 2026
-UPDATED = "2026-11-19"
+TODAY = datetime.date.today()
+YEAR = TODAY.year                       # copyright year follows the build date, so it never goes stale
 SCREEN_W, SCREEN_H = 780, 1688          # every screenshot is exported at this size (390 × 844 pt at 2×)
 
 e = lambda s: html.escape(str(s), quote=True)
@@ -80,9 +80,9 @@ def theme_for(app, want):
 
 def legal_docs(app):
     """Every public document for an app: privacy, terms (optional) and any extra pages, as (path, label, summary, fragment, title, desc)."""
-    L = app["legal"]; n = app["name"]; out = [(L["privacy"], "Privacy policy", "What happens to your data", f'{app["slug"]}-privacy.html', f"{n} Privacy Policy", f"Privacy policy for {n}.")]
+    L = app["legal"]; n = app["name"]; out = [(L["privacy"], "Privacy policy", "What happens to your data", f'{app["slug"]}-privacy.html', f"{n} Privacy Policy", f"{n} privacy policy: what information the app uses, where it is kept, who can see it and your rights.")]
     if L.get("terms"):
-        out.append((L["terms"], "Terms of use", "Purchases and your rights", f'{app["slug"]}-terms.html', f"{n} Terms of Use", f"Terms of use for {n}."))
+        out.append((L["terms"], "Terms of use", "Purchases and your rights", f'{app["slug"]}-terms.html', f"{n} Terms of Use", f"{n} terms of use: what the app is for, optional purchases, and your rights as a customer."))
     for x in L.get("extra", []):
         out.append((x["path"], x["label"], x.get("summary", ""), x["fragment"], x["title"], x["desc"]))
     return out
@@ -97,7 +97,7 @@ def screen(app, sid):
 # ------------------------------------------------------------------ components
 def icon(app, size="md"):
     if app.get("icon"):
-        return f'<img class="appicon appicon-{size}" src="{e(app["icon"])}" alt="" width="120" height="120">'
+        return f'<img class="appicon appicon-{size}" src="{e(asset(app["icon"]))}" alt="" width="120" height="120">'
     return f'<span class="appicon appicon-{size} appicon-mono" aria-hidden="true">{e(app["monogram"])}</span>'
 
 
@@ -133,7 +133,7 @@ def nav(current):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if current == k else ""}>{t}</a>' for h, t, k in items)
     return f'''<header class="site-header">
   <div class="wrap header-in">
-    <a class="brand" href="/" aria-label="{BRAND}, home"><img class="brand-mark" src="/assets/logo-96.png" srcset="/assets/logo-96.png 1x, /assets/logo-192.png 2x" alt="" width="32" height="32"><span>{BRAND}</span></a>
+    <a class="brand" href="/" aria-label="{BRAND}, home"><img class="brand-mark" src="{asset('/assets/logo-96.png')}" srcset="{asset('/assets/logo-96.png')} 1x, {asset('/assets/logo-192.png')} 2x" alt="" width="32" height="32"><span>{BRAND}</span></a>
     <nav class="nav" aria-label="Main">{links}</nav>
   </div>
 </header>'''
@@ -147,7 +147,7 @@ def footer():
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-96.png" srcset="/assets/logo-96.png 1x, /assets/logo-192.png 2x" alt="" width="32" height="32"><span>{BRAND}</span></a>
+        <a class="brand" href="/"><img class="brand-mark" src="{asset('/assets/logo-96.png')}" srcset="{asset('/assets/logo-96.png')} 1x, {asset('/assets/logo-192.png')} 2x" alt="" width="32" height="32"><span>{BRAND}</span></a>
         <p>Simple, private apps for everyday life. Made independently in the United Kingdom.</p>
       </div>
       <nav aria-label="Apps"><h2>Apps</h2><ul>{app_links}<li><a href="/apps">All apps</a></li></ul></nav>
@@ -159,9 +159,19 @@ def footer():
 </footer>'''
 
 
-def page(path, title, desc, body, current="", og_image="/og.png", body_class=""):
+def jsonld(obj):
+    """Structured data for search engines. A data block, not a script, so the strict CSP doesn't apply."""
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+
+
+def asset(path):
+    """Cache-busting address for anything under /assets/ (served with a one-year immutable cache)."""
+    return f"{path}?v={asset_version(os.path.join(OUT, path.lstrip('/')))}"
+
+
+def page(path, title, desc, body, current="", og_image="/og.png", body_class="", schema=None, og_alt=None):
     canonical = SITE + ("/" if path == "/" else path)
-    full_title = title if title.endswith(BRAND) else f"{title} · {BRAND}"
+    full_title = title if BRAND in title else f"{title} · {BRAND}"
     doc = f'''<!doctype html>
 <html lang="en-GB">
 <head>
@@ -179,13 +189,15 @@ def page(path, title, desc, body, current="", og_image="/og.png", body_class="")
 <meta property="og:image" content="{SITE}{og_image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(og_alt or full_title)}">
+<meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css?v={VERSIONS['css']}">
 <script src="/assets/site.js?v={VERSIONS['js']}" defer></script>
-</head>
+{jsonld(schema) if schema else ""}</head>
 <body{f' class="{body_class}"' if body_class else ""}>
 <a class="skip" href="#main">Skip to content</a>
 {nav(current)}
@@ -262,7 +274,7 @@ def build_home():
     <p class="lede">Useful everyday apps, designed to be simple, private and a pleasure to use.</p>
     <a class="link-arrow" href="#apps">Explore the apps</a>
   </div>
-  <div class="hero-phones" aria-hidden="false">{hero_phones}</div>
+  <div class="hero-phones">{hero_phones}</div>
 </section>
 <div id="apps" class="anchor"></div>
 {showcases}
@@ -283,7 +295,15 @@ def build_home():
     <a class="link-arrow" href="/about">About ionutcm</a>
   </div>
 </section>'''
-    page("/", f"{BRAND} — Thoughtfully simple apps", "Useful everyday apps for Android and iPhone, designed to be simple, private and a pleasure to use. Made independently in the UK.", body)
+    schema = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "@id": f"{SITE}/#website", "url": f"{SITE}/", "name": BRAND, "inLanguage": "en-GB",
+         "publisher": {"@id": f"{SITE}/#developer"}},
+        {"@type": "Person", "@id": f"{SITE}/#developer", "name": "Ionut-Catalin Munteanu", "alternateName": BRAND,
+         "url": f"{SITE}/about", "email": EMAIL, "image": f"{SITE}/icon-512.png"},
+        {"@type": "ItemList", "name": "Apps", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/apps/{a['slug']}", "name": a["name"]} for i, a in enumerate(APPS)]}]}
+    page("/", f"{BRAND} — Thoughtfully simple apps", "Useful everyday apps for Android and iPhone, designed to be simple, private and a pleasure to use. Made independently in the UK.", body,
+         schema=schema, og_alt="ionutcm: thoughtfully simple apps")
 
 
 def build_apps_index():
@@ -406,7 +426,27 @@ def build_app(app):
   </div>
 </section>'''
     page(f"/apps/{slug}", f"{app['name']} — {app['tagline']}", f"{app['name']}: {app['summary']}", body, "apps",
-         og_image=f"/og-{slug}.png")
+         og_image=f"/og-{slug}.png", schema=app_schema(app), og_alt=f"{app['name']}: {app['tagline']}")
+
+
+def app_schema(app):
+    """MobileApplication data, built only from facts in apps.json. No ratings or prices are invented:
+    an 'offers' entry (free download) is added only for platforms where the app is actually live."""
+    rows = platform_rows(app)
+    live = [r for r in rows if r["url"]]
+    obj = {"@context": "https://schema.org", "@type": "MobileApplication", "name": app["name"],
+           "url": f"{SITE}/apps/{app['slug']}", "description": app["description"],
+           "applicationCategory": {"Finance": "FinanceApplication", "Productivity": "LifestyleApplication",
+                                   "Lifestyle": "LifestyleApplication"}.get(app.get("category"), "UtilitiesApplication"),
+           "operatingSystem": ", ".join({"android": "Android", "ios": "iOS"}[r["key"]] for r in (live or rows)),
+           "image": f"{SITE}/og-{app['slug']}.png",
+           "screenshot": [f"{SITE}/assets/screens/{s['id']}-light.webp" for s in app["screens"]],
+           "author": {"@type": "Person", "name": "Ionut-Catalin Munteanu", "alternateName": BRAND, "url": f"{SITE}/about"},
+           "inLanguage": "en-GB"}
+    if live:
+        obj["installUrl"] = live[0]["url"]
+        obj["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "GBP", "url": live[0]["url"]}
+    return obj
 
 
 def build_about():
@@ -507,6 +547,18 @@ def build_404():
 
 # ------------------------------------------------------------------ run
 if __name__ == "__main__":
+    # Remember each page's previous content and date, so lastmod moves only when a page actually changes
+    # (asset ?v= hashes and the copyright year are ignored when comparing).
+    norm = lambda t: re.sub(r"\?v=[0-9a-f]+|© \d{4}", "", t)
+    OLD = {}
+    try:
+        for loc, mod in re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", open(os.path.join(OUT, "sitemap.xml")).read()):
+            pth = loc[len(SITE):] or "/"
+            f = os.path.join(OUT, "index.html" if pth == "/" else pth.strip("/") + ".html")
+            if os.path.exists(f):
+                OLD[pth] = (mod, norm(open(f, encoding="utf-8").read()))
+    except FileNotFoundError:
+        pass
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     shutil.copytree(os.path.join(SRC, "static"), OUT)
@@ -525,14 +577,18 @@ if __name__ == "__main__":
     for a in APPS:
         build_app(a)
     build_about(); build_support()
-    build_legal("/privacy", "website-privacy.html", "Website privacy", "Privacy information for the ionutcm.com website.")
+    build_legal("/privacy", "website-privacy.html", "Website privacy", "The ionutcm.com website sets no cookies and uses no analytics or tracking. What the host still processes, and how emails are handled.")
     for a in APPS:
         for path, _l, _s, frag, title, desc in legal_docs(a):
             build_legal(path, frag, title, desc, a)
     build_404()
+    def lastmod(pth):
+        f = os.path.join(OUT, "index.html" if pth == "/" else pth.strip("/") + ".html")
+        old = OLD.get(pth)
+        return old[0] if old and old[1] == norm(open(f, encoding="utf-8").read()) else TODAY.isoformat()
     with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                + "".join(f"  <url><loc>{SITE}{'/' if p == '/' else p}</loc><lastmod>{UPDATED}</lastmod></url>\n" for p in PAGES)
+                + "".join(f"  <url><loc>{SITE}{'/' if p == '/' else p}</loc><lastmod>{lastmod(p)}</lastmod></url>\n" for p in PAGES)
                 + "</urlset>\n")
     with open(os.path.join(OUT, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")

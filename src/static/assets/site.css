@@ -310,7 +310,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .footer-brand .brand { font-size: 1.25rem; }
 .footer-brand p { margin-top: 10px; max-width: 30em; }
 .site-footer h2 { font-size: .8125rem; font-weight: 600; color: var(--ink); letter-spacing: 0; margin-bottom: 12px; }
-.site-footer li + li { margin-top: 8px; }
+.site-footer li + li { margin-top: 2px; }
+.site-footer li a { display: inline-block; padding-block: 3px; }
 .site-footer a { text-decoration: none; overflow-wrap: anywhere; }
 .site-footer a:hover { color: var(--ink); text-decoration: underline; }
 .footer-base { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); }

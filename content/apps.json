@@ -299,7 +299,7 @@
           "title": "Add a deal",
           "alt": "SpottedWise Add a deal screen with a place search and five deal categories",
           "headline": "Spotted one? Share it.",
-          "text": "Find the place, then type the offer, or scan a leaflet or menu and your phone fills it in for you to check. Deals you share help everyone nearby save."
+          "text": "Find the place, then type the offer, or take photos of a leaflet or menu and the app fills in the details for you to check. Deals you share help everyone nearby save."
         }
       ],
       "features": [
@@ -336,8 +336,48 @@
       },
       "legal": {
         "privacy": "/spottedwise-privacy",
-        "terms": null,
+        "terms": "/spottedwise-terms",
         "extra": [
+          {
+            "path": "/spottedwise-community-guidelines",
+            "label": "Community guidelines",
+            "summary": "What you can share",
+            "fragment": "spottedwise-community-guidelines.html",
+            "title": "SpottedWise Community Guidelines",
+            "desc": "SpottedWise community guidelines: what you can share, how deals must be described and what isn't allowed."
+          },
+          {
+            "path": "/spottedwise-reporting",
+            "label": "Reporting and moderation",
+            "summary": "How problems are checked",
+            "fragment": "spottedwise-reporting.html",
+            "title": "SpottedWise Reporting and Moderation Policy",
+            "desc": "How SpottedWise checks deals, how to report a problem and what happens after a report."
+          },
+          {
+            "path": "/spottedwise-complaints",
+            "label": "Complaints and appeals",
+            "summary": "Challenge a decision",
+            "fragment": "spottedwise-complaints.html",
+            "title": "SpottedWise Complaints and Appeals Procedure",
+            "desc": "How to complain about SpottedWise or challenge a moderation decision, and what we'll do."
+          },
+          {
+            "path": "/spottedwise-data-retention",
+            "label": "Data retention",
+            "summary": "How long information is kept",
+            "fragment": "spottedwise-data-retention.html",
+            "title": "SpottedWise Data Retention and Account Deletion Policy",
+            "desc": "How long SpottedWise keeps information, and what happens when you delete your account."
+          },
+          {
+            "path": "/spottedwise-cookies-and-storage",
+            "label": "Cookies and storage",
+            "summary": "What's stored on your phone",
+            "fragment": "spottedwise-cookies-and-storage.html",
+            "title": "SpottedWise Cookie and Storage Notice",
+            "desc": "What SpottedWise stores on your phone, and the advert information Google stores with your consent."
+          },
           {
             "path": "/spottedwise-delete-account",
             "label": "Delete your account",

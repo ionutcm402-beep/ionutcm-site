@@ -97,16 +97,37 @@ def screen(app, sid):
 # ------------------------------------------------------------------ components
 def icon(app, size="md"):
     if app.get("icon"):
+        base = app["icon"][:-4]
+        if os.path.exists(os.path.join(OUT, base.lstrip("/") + "-88.webp")):
+            shown = {"sm": 36, "md": 44, "lg": 76}[size]
+            srcset = ", ".join(f"{e(asset(f'{base}-{w}.webp'))} {w}w" for w in (88, 152, 228))
+            return (f'<img class="appicon appicon-{size}" src="{e(asset(base + "-152.webp"))}" srcset="{srcset}" '
+                    f'sizes="{shown}px" alt="" width="120" height="120">')
         return f'<img class="appicon appicon-{size}" src="{e(asset(app["icon"]))}" alt="" width="120" height="120">'
     return f'<span class="appicon appicon-{size} appicon-mono" aria-hidden="true">{e(app["monogram"])}</span>'
 
 
-def phone(sid, alt, theme="light", eager=False, extra=""):
+# How wide each screenshot is actually shown, per place on the page (measured at 360–1440 px wide).
+# Browsers use this to pick the 480 or 780 copy; the old catch-all "62vw, 300px" overstated most of them.
+SIZES = {
+    "hero":       "(max-width: 599px) 161px, (max-width: 819px) 193px, (max-width: 1023px) 264px, 313px",
+    "show-main":  "(max-width: 599px) 38vw, (max-width: 1023px) 275px, 236px",
+    "show-side":  "(max-width: 599px) 29vw, (max-width: 1023px) 222px, 180px",
+    "card":       "209px",
+    "app-main":   "(max-width: 599px) 47vw, 284px",
+    "app-side":   "(max-width: 599px) 43vw, 262px",
+    "gallery":    "(max-width: 599px) 59vw, 265px",
+    "feature":    "(max-width: 599px) 71vw, 284px",
+    "privacy":    "(max-width: 599px) 65vw, 265px",
+}
+
+
+def phone(sid, alt, theme="light", eager=False, extra="", ctx="gallery"):
     src = f"/assets/screens/{sid}-{theme}.webp?v={VERSIONS[f'{sid}-{theme}']}"
     load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
     small = f"/assets/screens/{sid}-{theme}-480.webp?v={VERSIONS[f'{sid}-{theme}-480']}"
     return (f'<figure class="phone{(" " + extra) if extra else ""}"><img src="{src}" '
-            f'srcset="{small} 480w, {src} 780w" sizes="(max-width: 600px) 62vw, 300px" alt="{e(alt)}" '
+            f'srcset="{small} 480w, {src} 780w" sizes="{SIZES[ctx]}" alt="{e(alt)}" '
             f'width="{SCREEN_W}" height="{SCREEN_H}" {load}></figure>')
 
 
@@ -133,7 +154,7 @@ def nav(current):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if current == k else ""}>{t}</a>' for h, t, k in items)
     return f'''<header class="site-header">
   <div class="wrap header-in">
-    <a class="brand" href="/" aria-label="{BRAND}, home"><img class="brand-mark" src="{asset('/assets/logo-96.png')}" srcset="{asset('/assets/logo-96.png')} 1x, {asset('/assets/logo-192.png')} 2x" alt="" width="32" height="32"><span>{BRAND}</span></a>
+    <a class="brand" href="/" aria-label="{BRAND}, home">{logo_img()}<span>{BRAND}</span></a>
     <nav class="nav" aria-label="Main">{links}</nav>
   </div>
 </header>'''
@@ -147,7 +168,7 @@ def footer():
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="/"><img class="brand-mark" src="{asset('/assets/logo-96.png')}" srcset="{asset('/assets/logo-96.png')} 1x, {asset('/assets/logo-192.png')} 2x" alt="" width="32" height="32"><span>{BRAND}</span></a>
+        <a class="brand" href="/">{logo_img()}<span>{BRAND}</span></a>
         <p>Simple, private apps for everyday life. Made independently in the United Kingdom.</p>
       </div>
       <nav aria-label="Apps"><h2>Apps</h2><ul>{app_links}<li><a href="/apps">All apps</a></li></ul></nav>
@@ -162,6 +183,15 @@ def footer():
 def jsonld(obj):
     """Structured data for search engines. A data block, not a script, so the strict CSP doesn't apply."""
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+
+
+def logo_img():
+    if os.path.exists(os.path.join(OUT, "assets", "logo-36.webp")):
+        a = lambda px: asset(f"/assets/logo-{px}.webp")
+        return (f'<img class="brand-mark" src="{a(72)}" srcset="{a(36)} 1x, {a(72)} 2x, {a(108)} 3x" '
+                'alt="" width="32" height="32">')
+    return (f'<img class="brand-mark" src="{asset("/assets/logo-96.png")}" '
+            f'srcset="{asset("/assets/logo-96.png")} 1x, {asset("/assets/logo-192.png")} 2x" alt="" width="32" height="32">')
 
 
 def asset(path):
@@ -224,7 +254,8 @@ def showcase(app, i):
     hero_id = app.get("hero") or shots[0]["id"]
     ordered = [s for s in shots if s["id"] != hero_id]
     ordered.insert(len(ordered) // 2, screen(app, hero_id))
-    phones = "".join(phone(s["id"], s["alt"], theme, extra="phone-main" if s["id"] == hero_id else "phone-side")
+    phones = "".join(phone(s["id"], s["alt"], theme, extra="phone-main" if s["id"] == hero_id else "phone-side",
+                           ctx="show-main" if s["id"] == hero_id else "show-side")
                      for s in ordered)
     hl = "".join(f"<li>{e(h)}</li>" for h in app["highlights"])
     return f'''<section class="band {'band-dark' if dark else 'band-light'} showcase{' flip' if i % 2 else ''}" aria-labelledby="sc-{app['slug']}">
@@ -249,7 +280,7 @@ def app_card(app):
     s = screen(app, app.get("hero") or app["screens"][0]["id"])
     return f'''<li class="card-app reveal">
   <a href="/apps/{app['slug']}" class="card-app-link">
-    <div class="card-app-shot">{phone(s['id'], s['alt'], 'light')}</div>
+    <div class="card-app-shot">{phone(s['id'], s['alt'], 'light', ctx='card')}</div>
     <div class="card-app-text">
       <div class="app-id">{icon(app, 'sm')}<span>{e(app['name'])}</span></div>
       <h2 class="card-title">{e(app['tagline'])}</h2>
@@ -263,8 +294,8 @@ def app_card(app):
 # ------------------------------------------------------------------ pages
 def build_home():
     first, second = APPS[0], APPS[1 % len(APPS)]
-    hero_phones = (phone(first["hero"], screen(first, first["hero"])["alt"], "light", eager=True, extra="phone-a")
-                   + (phone(second["hero"], screen(second, second["hero"])["alt"], "light", eager=True, extra="phone-b")
+    hero_phones = (phone(first["hero"], screen(first, first["hero"])["alt"], "light", eager=True, extra="phone-a", ctx="hero")
+                   + (phone(second["hero"], screen(second, second["hero"])["alt"], "light", eager=True, extra="phone-b", ctx="hero")
                       if second is not first else ""))
     showcases = "\n".join(showcase(a, i) for i, a in enumerate(APPS))
     body = f'''<section class="hero">
@@ -325,9 +356,9 @@ def build_app(app):
     slug = app["slug"]
     hero = screen(app, app["hero"])
     others = [s for s in app["screens"] if s["id"] != app["hero"]]
-    hero_phones = phone(hero["id"], hero["alt"], "light", eager=True, extra="phone-main")
+    hero_phones = phone(hero["id"], hero["alt"], "light", eager=True, extra="phone-main", ctx="app-main")
     if others:
-        hero_phones += phone(others[0]["id"], others[0]["alt"], "light", eager=True, extra="phone-side")
+        hero_phones += phone(others[0]["id"], others[0]["alt"], "light", eager=True, extra="phone-side", ctx="app-side")
 
     gallery = "".join(f'''<li class="gallery-item">{phone(s['id'], s['alt'], 'light')}<p class="gallery-cap"><b>{e(s['title'])}</b></p></li>'''
                       for s in app["screens"])
@@ -336,13 +367,13 @@ def build_app(app):
 
     if app.get("steps"):
         rows = "".join(f'''<div class="feature-row{' flip' if i % 2 else ''}">
-      <div class="feature-shot reveal">{phone(st['screen'], screen(app, st['screen'])['alt'], 'light')}</div>
+      <div class="feature-shot reveal">{phone(st['screen'], screen(app, st['screen'])['alt'], 'light', ctx='feature')}</div>
       <div class="feature-text reveal"><p class="step-num">Step {i + 1}</p><h3 class="display-sm">{e(st['title'])}</h3><p>{e(st['text'])}</p></div>
     </div>''' for i, st in enumerate(app["steps"]))
         rows_title = "How it works"
     else:
         rows = "".join(f'''<div class="feature-row{' flip' if i % 2 else ''}">
-      <div class="feature-shot reveal">{phone(s['id'], s['alt'], 'light')}</div>
+      <div class="feature-shot reveal">{phone(s['id'], s['alt'], 'light', ctx='feature')}</div>
       <div class="feature-text reveal"><p class="eyebrow">{e(s['title'])}</p><h3 class="display-sm">{e(s['headline'])}</h3><p>{e(s['text'])}</p></div>
     </div>''' for i, s in enumerate(app["screens"]))
         rows_title = "Everything in its place."
@@ -404,7 +435,7 @@ def build_app(app):
       <p class="lede">{e(app['privacy'])}</p>
       <a class="link-arrow" href="{app['legal']['privacy']}">Read the privacy policy</a>
     </div>
-    <div class="privacy-shot reveal">{phone(hero['id'], hero['alt'] + (' (dark appearance)' if 'dark' in appearances(app) else ''), theme_for(app, 'dark'))}</div>
+    <div class="privacy-shot reveal">{phone(hero['id'], hero['alt'] + (' (dark appearance)' if 'dark' in appearances(app) else ''), theme_for(app, 'dark'), ctx='privacy')}</div>
   </div>
 </section>
 
@@ -516,6 +547,13 @@ def build_legal(path, fragment, title, desc, app=None, side=""):
     if "<!--APP_POLICY_LIST-->" in body_html:
         lst = "".join(f'<li><a href="{a["legal"]["privacy"]}">{e(a["name"])} privacy policy</a></li>' for a in APPS)
         body_html = body_html.replace("<!--APP_POLICY_LIST-->", f"<ul>{lst}</ul>")
+    def label_cells(table):
+        heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th\b[^>]*>(.*?)</th>", table, re.S)]
+        def row(m):
+            i = iter(heads)
+            return re.sub(r"<td>", lambda _m: f'<td data-label="{e(next(i, ""))}">', m.group(0))
+        return re.sub(r"<tr>.*?</tr>", row, table, flags=re.S)
+    body_html = re.sub(r"<table>.*?</table>", lambda m: label_cells(m.group(0)), body_html, flags=re.S)
     if app:
         side = (f'<nav class="legal-switch" aria-label="{e(app["name"])} documents">'
                 + "".join(f'<a href="{d[0]}"{" aria-current=\"page\"" if path == d[0] else ""}>{e(d[1])}</a>' for d in legal_docs(app))

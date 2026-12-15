@@ -321,7 +321,7 @@
         }
       ],
       "privacy": "Browsing needs no account. Location is optional: your exact position stays on your phone, and only an approximate location, rounded to about 1 km, is used to find nearby deals. Contributors sign in with an email address, which is never shown to anyone. SpottedWise has no analytics of its own. Adverts are non-personalised and come from Google AdMob, which receives some device and usage information; the privacy policy explains what.",
-      "pricing": "Free to download and use.",
+      "pricing": "Free to download and use. An optional yearly subscription removes the adverts.",
       "platforms": {
         "android": {
           "status": "coming-soon",

@@ -300,6 +300,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .doc th, .doc td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
 .doc tr:last-child td { border-bottom: 0; }
 .doc th { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); background: var(--mist); }
+@media (max-width: 599px) {
+  /* tables of three or more columns become one card per row, each cell headed by its column name */
+  .doc table:has(th:nth-child(3)) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .doc table:has(th:nth-child(3)) tr { display: block; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .doc table:has(th:nth-child(3)) tr:last-child { border-bottom: 0; }
+  .doc table:has(th:nth-child(3)) td { display: block; padding: 6px 16px; border-bottom: 0; }
+  .doc table:has(th:nth-child(3)) td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--grey); margin-bottom: 2px; }
+}
 .doc .contact-card { margin-top: 16px; }
 .doc .mail { display: none; }
 

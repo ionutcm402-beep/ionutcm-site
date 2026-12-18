@@ -28,6 +28,9 @@ e = lambda s: html.escape(str(s), quote=True)
 # ------------------------------------------------------------------ data
 data = json.load(open(os.path.join(CONTENT, "apps.json"), encoding="utf-8"))
 APPS = sorted([a for a in data["apps"] if a.get("published")], key=lambda a: a["order"])
+# Apps not on the site yet whose privacy and terms must already be public (Play Console asks for the link
+# before launch). Only their legal pages are built: no app page, no card, no footer or support entry.
+LEGAL_ONLY = [a for a in data["apps"] if not a.get("published") and a.get("legal_live")]
 PLATFORM_NAMES = {"android": ("Android", "Google Play"), "ios": ("iPhone", "App Store")}
 
 
@@ -557,7 +560,7 @@ def build_legal(path, fragment, title, desc, app=None, side=""):
     if app:
         side = (f'<nav class="legal-switch" aria-label="{e(app["name"])} documents">'
                 + "".join(f'<a href="{d[0]}"{" aria-current=\"page\"" if path == d[0] else ""}>{e(d[1])}</a>' for d in legal_docs(app))
-                + f'<a href="/apps/{app["slug"]}">About {e(app["name"])}</a></nav>')
+                + (f'<a href="/apps/{app["slug"]}">About {e(app["name"])}</a>' if app.get("published") else "") + '</nav>')
     body = f'''<section class="legal">
   <div class="wrap narrow">
     {side}
@@ -616,7 +619,7 @@ if __name__ == "__main__":
         build_app(a)
     build_about(); build_support()
     build_legal("/privacy", "website-privacy.html", "Website privacy", "The ionutcm.com website sets no cookies and uses no analytics or tracking. What the host still processes, and how emails are handled.")
-    for a in APPS:
+    for a in APPS + LEGAL_ONLY:
         for path, _l, _s, frag, title, desc in legal_docs(a):
             build_legal(path, frag, title, desc, a)
     build_404()

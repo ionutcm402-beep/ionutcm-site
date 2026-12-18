@@ -410,23 +410,6 @@
           "a": "In the app, sign in and go to Settings › Account › Delete my account. Or email contact@ionutcm.com from the address you sign in with, with the subject \"Delete my SpottedWise account\"."
         }
       ]
-    },
-    {
-      "slug": "icm-player",
-      "order": 4,
-      "published": false,
-      "legal_live": false,
-      "name": "iCM Player",
-      "monogram": "iCM",
-      "icon": null,
-      "category": "Video players",
-      "tagline": "Pure playback. Nothing in the way.",
-      "summary": "A fast, clean player for your own IPTV playlists on Android phones, tablets and TVs.",
-      "legal": {
-        "privacy": "/icm-player-privacy",
-        "terms": "/icm-player-terms"
-      },
-      "_note": "Not on the site yet. To publish the privacy policy and terms at launch, set legal_live to true, run tools/build.py and push (the texts are in content/legal/icm-player-*.html). For the app page too: add screenshots from the demo playlist, then set published to true."
     }
   ]
 }

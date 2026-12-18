@@ -320,13 +320,13 @@
           "text": "Anyone can report a deal that's wrong, and reports are reviewed. Businesses can ask for corrections."
         }
       ],
-      "privacy": "Browsing needs no account. Location is optional: your exact position stays on your phone, and only an approximate location, rounded to about 1 km, is used to find nearby deals. Contributors sign in with an email address, which is never shown to anyone. SpottedWise has no analytics of its own. Adverts are non-personalised and come from Google AdMob, which receives some device and usage information; the privacy policy explains what.",
-      "pricing": "Free to download and use. An optional yearly subscription removes the adverts.",
+      "privacy": "Browsing needs no account. Location is optional: your exact position stays on your phone, and only an approximate location, rounded to about 1 km, is used to find nearby deals. Contributors sign in with an email address, which is never shown to other users. SpottedWise has no analytics of its own. Adverts are non-personalised and come from Google AdMob, which receives some device and usage information; the privacy policy explains what.",
+      "pricing": "Free to download. It shows a small, non-personalised advert from Google, and an optional yearly subscription removes it.",
       "platforms": {
         "android": {
-          "status": "coming-soon",
-          "url": null,
-          "note": "In testing for Google Play"
+          "status": "available",
+          "url": "https://play.google.com/store/apps/details?id=com.ionutcm.spottedwise",
+          "note": "Available on Google Play"
         },
         "ios": {
           "status": "coming-soon",
@@ -392,6 +392,10 @@
         {
           "q": "Do I need an account?",
           "a": "No. You can browse, search and save deals without one. You only sign in, with your email address, to add deals, confirm whether a deal is still on, or report one. Contributors must be 18 or over."
+        },
+        {
+          "q": "Does SpottedWise cost anything?",
+          "a": "No, it's free to download and use. It shows a small, non-personalised advert from Google. If you'd rather not see it, an optional yearly No ads subscription removes it; you can cancel any time in Google Play."
         },
         {
           "q": "A deal is wrong or has ended. What can I do?",

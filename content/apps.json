@@ -415,7 +415,7 @@
       "slug": "icm-player",
       "order": 4,
       "published": false,
-      "legal_live": true,
+      "legal_live": false,
       "name": "iCM Player",
       "monogram": "iCM",
       "icon": null,
@@ -426,7 +426,7 @@
         "privacy": "/icm-player-privacy",
         "terms": "/icm-player-terms"
       },
-      "_note": "Not on the site yet (no screenshots). legal_live builds only its privacy and terms pages, for Play Console. Add screenshots from the demo playlist, then set published: true."
+      "_note": "Not on the site yet. To publish the privacy policy and terms at launch, set legal_live to true, run tools/build.py and push (the texts are in content/legal/icm-player-*.html). For the app page too: add screenshots from the demo playlist, then set published to true."
     }
   ]
 }

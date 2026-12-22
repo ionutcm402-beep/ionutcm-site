@@ -56,7 +56,7 @@ def availability_label(app):
         return ""
     devices = " and ".join(r["device"] for r in rows)
     if all(r["status"] == "available" and r["url"] for r in rows):
-        return " · ".join(f'Available on {r["store"]}' for r in rows)
+        return "Available on " + " and ".join(("the " if r["store"] == "App Store" else "") + r["store"] for r in rows)
     if any(r["status"] == "available" and r["url"] for r in rows):
         return " · ".join(f'Available on {r["store"]}' if r["status"] == "available" and r["url"]
                           else f'Coming soon for {r["device"]}' for r in rows)
@@ -136,7 +136,7 @@ def store_buttons(app):
     for r in platform_rows(app):
         if r["url"]:
             out.append(f'<a class="btn btn-store" href="{e(r["url"])}" rel="noopener">'
-                       f'<span class="btn-store-small">Get it on</span><span>{e(r["store"])}</span></a>')
+                       f'<span class="btn-store-small">{"Download on the" if r["store"] == "App Store" else "Get it on"}</span><span>{e(r["store"])}</span></a>')
     return "".join(out)
 
 
@@ -382,7 +382,7 @@ def build_app(app):
 
     plat_cards = ""
     for r in platform_rows(app):
-        action = (f'<a class="btn btn-primary" href="{e(r["url"])}" rel="noopener">Get it on {e(r["store"])}</a>' if r["url"]
+        action = (f'<a class="btn btn-primary" href="{e(r["url"])}" rel="noopener">{"Download on the" if r["store"] == "App Store" else "Get it on"} {e(r["store"])}</a>' if r["url"]
                   else f'<span class="status">Coming soon to {e(r["store"])}</span>')
         plat_cards += f'''<li class="plat-card"><h3>{e(r["device"])}</h3><p>{e(r["note"] or "")}</p>{action}</li>'''
 

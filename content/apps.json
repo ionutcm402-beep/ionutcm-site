@@ -95,9 +95,9 @@
           "note": "Available on Google Play"
         },
         "ios": {
-          "status": "coming-soon",
-          "url": null,
-          "note": "In testing with TestFlight, App Store release in preparation"
+          "status": "available",
+          "url": "https://apps.apple.com/app/id6831527770",
+          "note": "Available on the App Store"
         }
       },
       "legal": {

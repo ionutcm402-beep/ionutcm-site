@@ -143,6 +143,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ticks li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 12px; height: 6px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); opacity: .8; }
 .showcase-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 34px; }
 .availability { font-size: .9375rem; color: var(--grey); }
+.showcase-foot .availability { flex-basis: 100%; }
+.store-row { display: flex; flex-wrap: wrap; gap: 14px; }
 @media (min-width: 900px) {
   .showcase-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
   .showcase.flip .showcase-text { order: 2; }

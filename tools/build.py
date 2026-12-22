@@ -267,7 +267,7 @@ def showcase(app, i):
       <ul class="ticks">{hl}</ul>
       <div class="showcase-foot">
         <a class="btn btn-primary" href="/apps/{app['slug']}">Discover {e(app['name'])}</a>
-        {store_buttons(app)}
+        <span class="store-row">{store_buttons(app)}</span>
         <span class="availability">{e(availability_label(app))}</span>
       </div>
     </div>

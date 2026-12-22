@@ -205,14 +205,14 @@
         },
         {
           "title": "Optional App Lock",
-          "text": "A 4- or 6-digit PIN, with fingerprint or face unlock. Habit Dial is hidden in the recent-apps screen while it's on."
+          "text": "A 4- or 6-digit PIN, with fingerprint, face unlock or Face ID. Habit Dial is hidden in the recent-apps screen while it's on."
         },
         {
           "title": "Backups you keep",
           "text": "Create a backup file yourself and restore it when you need to."
         }
       ],
-      "privacy": "No account, no server, no cloud sync, no adverts and no analytics. Your habits are stored only on your phone, encrypted, and Android's cloud backup is turned off for the app. Reminders are created and shown on your phone; nothing is sent anywhere.",
+      "privacy": "No account, no server, no cloud sync, no adverts and no analytics. Your habits are stored only on your phone, encrypted, and left out of cloud backups (Android backup and iCloud). Reminders are created and shown on your phone; nothing is sent anywhere.",
       "pricing": "Free to download, with a three-day trial of all eight habits. One habit stays free forever; a one-time lifetime unlock adds all eight. No subscription.",
       "platforms": {
         "android": {
@@ -221,9 +221,9 @@
           "note": "Available on Google Play"
         },
         "ios": {
-          "status": "none",
+          "status": "coming-soon",
           "url": null,
-          "note": null
+          "note": "In testing with TestFlight, App Store release in preparation"
         }
       },
       "legal": {
@@ -233,7 +233,7 @@
       "support": [
         {
           "q": "How do I restore the lifetime unlock on a new phone?",
-          "a": "Sign in to Google Play with the account you bought it with. Habit Dial checks your purchase with Google Play when it opens."
+          "a": "Open Habit Dial on the new phone and tap Settings → Restore purchase, signed in to the same Google account (Android) or Apple Account (iPhone) you bought it with. A purchase on Android doesn't carry over to iPhone, or the other way round."
         },
         {
           "q": "How do I move my habits to a new phone?",

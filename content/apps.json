@@ -150,7 +150,8 @@
       "purchase_summary": "Free download · Optional one-time Pro upgrade",
       "product_note": "Pay figures are estimates based on the information you enter, not official payslips or financial advice. Wallet balances are recorded manually; the app does not connect to your bank.",
       "free_download": true,
-      "card_access": "Works offline · No account"
+      "card_access": "Works offline · No account",
+      "card_purchase": "Free download · Optional Pro upgrade"
     },
     {
       "slug": "habit-dial",
@@ -293,7 +294,8 @@
       "purchase_summary": "Free download · 3-day trial of all eight habits",
       "product_note": "After the trial, one habit remains free. A one-time purchase unlocks all eight habits.",
       "free_download": true,
-      "card_access": "Works offline · No account"
+      "card_access": "Works offline · No account",
+      "card_purchase": "Free download · 3-day trial of all eight habits"
     },
     {
       "slug": "spottedwise",
@@ -468,7 +470,8 @@
       "purchase_summary": "Free download · Ads may appear; optional ad-free purchase where offered",
       "product_note": "Offers are submitted by the community and may change or expire. Check the details with the business before visiting or paying.",
       "free_download": true,
-      "card_access": "Browse without an account"
+      "card_access": "Browse without an account",
+      "card_purchase": "Free download · Ads may appear"
     }
   ]
 }

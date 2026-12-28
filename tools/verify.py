@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Check the generated static site before deploying. Standard library only.
+
+Build first: python3 tools/build.py && python3 tools/verify.py
+This checks the source/output contract, internal navigation, store destinations,
+accessibility attributes and immutable asset URLs. It does not launch a browser
+or claim that a deployment is live.
+"""
+import hashlib
+import json
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = ROOT / "public"
+SITE = "https://ionutcm.com"
+APPS = [a for a in json.loads((ROOT / "content/apps.json").read_text(encoding="utf-8"))["apps"] if a.get("published")]
+
+errors = []
+checks = 0
+
+
+def check(ok, message):
+    global checks
+    checks += 1
+    if not ok:
+        errors.append(message)
+
+
+class Document(HTMLParser):
+    def __init__(self, file):
+        super().__init__(convert_charrefs=True)
+        self.tags = []
+        self.ld = []
+        self.in_ld = False
+        self.buffer = ""
+        self.feed(file.read_text(encoding="utf-8"))
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.tags.append((tag, attrs))
+        if tag == "script" and attrs.get("type") == "application/ld+json":
+            self.in_ld = True
+            self.buffer = ""
+
+    def handle_data(self, text):
+        if self.in_ld:
+            self.buffer += text
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self.in_ld:
+            self.ld.append(self.buffer)
+            self.in_ld = False
+
+    def attr(self, tag, attr):
+        return [a[attr] for t, a in self.tags if t == tag and attr in a]
+
+
+def route_for(file):
+    return "/" if file == PUBLIC / "index.html" else "/" + file.relative_to(PUBLIC).as_posix()[:-5]
+
+
+docs = {route_for(file): Document(file) for file in PUBLIC.rglob("*.html")}
+ids = {route: {a["id"] for _, a in doc.tags if "id" in a} for route, doc in docs.items()}
+
+
+def validate_link(route, target):
+    value = urlsplit(target)
+    if value.scheme and value.scheme not in ("http", "https"):
+        return
+    if value.netloc and value.netloc != "ionutcm.com":
+        return
+    dest = unquote(value.path) or route
+    if dest in docs:
+        if value.fragment:
+            check(unquote(value.fragment) in ids[dest], f"{route}: invalid anchor {target}")
+        return
+    path = (PUBLIC / dest.lstrip("/")).resolve()
+    check(PUBLIC.resolve() in path.parents and path.is_file(), f"{route}: missing asset/link {target}")
+    if path.is_file() and dest.startswith("/assets/") and value.query.startswith("v="):
+        digest = hashlib.sha1(path.read_bytes()).hexdigest()[:10]
+        check(value.query == "v=" + digest, f"{route}: wrong cache version {target}")
+
+
+for route, doc in docs.items():
+    check(len(doc.attr("html", "lang")) == 1, f"{route}: missing language")
+    check(sum(t == "h1" for t, _ in doc.tags) == 1, f"{route}: expected one h1")
+    check(sum(t == "main" for t, _ in doc.tags) == 1, f"{route}: expected one main")
+    check(len(ids[route]) == sum("id" in a for _, a in doc.tags), f"{route}: duplicate id")
+    for tag, attrs in doc.tags:
+        if tag == "img":
+            check("alt" in attrs, f"{route}: missing image alt")
+        if "aria-labelledby" in attrs:
+            for label in attrs["aria-labelledby"].split():
+                check(label in ids[route], f"{route}: invalid aria-labelledby {label}")
+        for field in ("href", "src"):
+            if field in attrs:
+                validate_link(route, attrs[field])
+        if "srcset" in attrs:
+            for candidate in attrs["srcset"].split(","):
+                if candidate.strip():
+                    validate_link(route, candidate.strip().split()[0])
+    for item in doc.ld:
+        try:
+            json.loads(item)
+        except json.JSONDecodeError:
+            check(False, f"{route}: invalid JSON-LD")
+
+
+store_sets = {}
+for app in APPS:
+    slug = app["slug"]
+    route = "/apps/" + slug
+    stores = {p["url"] for p in app["platforms"].values() if p.get("status") == "available" and p.get("url")}
+    store_sets[slug] = stores
+    check(route in docs, f"{slug}: missing product page")
+    if route not in docs:
+        continue
+    links = set(docs[route].attr("a", "href"))
+    check(stores <= links, f"{slug}: missing current store link on product page")
+    for destination in [app["legal"]["privacy"], app["legal"].get("terms"), *[x["path"] for x in app["legal"].get("extra", [])]]:
+        if destination:
+            check(destination in docs and destination in links, f"{slug}: missing policy {destination}")
+    check(slug in ids.get("/support", set()), f"{slug}: missing support section")
+    check("aggregateRating" not in "".join(docs[route].ld), f"{slug}: rating must not be generated without verified data")
+    gallery = [a for t, a in docs[route].tags if t == "li" and "gallery-item" in a.get("class", "").split()]
+    for appearance in app.get("appearances", ["light", "dark"]):
+        check(sum(g.get("data-appearance") == appearance for g in gallery) == len(app["screens"]), f"{slug}: incomplete {appearance} gallery")
+
+all_stores = set().union(*store_sets.values()) if store_sets else set()
+for route in ("/", "/apps"):
+    check(route in docs, f"{route}: missing catalogue")
+    if route not in docs:
+        continue
+    linked = {a.get("href") for t, a in docs[route].tags if t == "a" and "studio-store" in a.get("class", "").split()}
+    check(linked == all_stores, f"{route}: unexpected or missing store URLs")
+    for app in APPS:
+        check("app-" + app["slug"] in ids[route], f"{route}: missing catalogue card for {app['slug']}")
+
+sitemap = ElementTree.parse(PUBLIC / "sitemap.xml")
+locations = {v.text for v in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+check(locations == {SITE + route for route in docs if route != "/404"}, "Sitemap differs from public HTML routes")
+print(f"{len(docs)} HTML routes; {len(APPS)} apps; {len(all_stores)} store destinations")
+print(f"{checks} checks; {len(errors)} failures")
+for error in errors:
+    print("FAIL:", error)
+sys.exit(bool(errors))

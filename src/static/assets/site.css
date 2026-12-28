@@ -648,6 +648,7 @@ html.viewer-open { overflow: hidden; }
 .screen-viewer button { border: 1px solid #48586e; background: #223147; color: #fff; cursor: pointer; }
 .screen-viewer button:hover { background: #35475f; }
 .screen-viewer button:disabled { opacity: .55; cursor: default; }
+.screen-viewer button:focus-visible, .screen-viewer a:focus-visible { outline-color: #91c3ff; }
 .screen-viewer .viewer-close { width: 44px; flex: 0 0 44px; font-size: 1.4rem; line-height: 1; padding: 0; }
 .screen-viewer-foot a { display: inline-flex; align-items: center; text-align: center; color: #fff; text-underline-offset: 4px; }
 .product-final-actions { min-width: 0; }
@@ -688,4 +689,159 @@ html.viewer-open { overflow: hidden; }
 @media (max-width: 359px) {
   .screen-viewer-foot { gap: 4px; padding: 9px; }
   .screen-viewer-foot button, .screen-viewer-foot a { font-size: .8125rem; padding: 7px; }
+}
+
+/* Mobile-first catalogue refresh: identity and download terms before the preview. */
+.studio-shortcut-nav { display: none; }
+.studio-hero .studio-lead { max-width: 25em; }
+.studio-home .studio-section-head, .studio-index .studio-section-head { margin-bottom: 18px; }
+.studio-card-grid { gap: 16px; }
+.studio-card { grid-template-areas: "body" "visual" "stores"; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; padding: 16px; gap: 14px; border-radius: 23px; box-shadow: 0 6px 18px #192b4210; overflow: hidden; }
+.studio-card-body { grid-area: body; min-width: 0; padding: 0; gap: 0; }
+.studio-card-id { display: flex; align-items: center; justify-content: flex-start; gap: 12px; }
+.studio-card-icon { position: static; flex: 0 0 48px; align-self: center; }
+.studio-card-icon .appicon { width: 48px; height: 48px; border-radius: 12px; }
+.studio-card-name { min-width: 0; }
+.studio-card-heading { font-size: clamp(1.125rem, 1.6vw, 1.5rem); line-height: 1.2; font-weight: 730; overflow-wrap: anywhere; }
+.studio-card-heading a { display: inline-block; padding-block: 1px; }
+.studio-category { display: block; color: var(--grey); font-size: .75rem; white-space: normal; line-height: 1.3; margin-top: 4px; }
+.studio-card-body .studio-card-summary { font-size: .975rem; line-height: 1.48; margin: 13px 0 8px; min-width: 0; }
+.studio-card-body .studio-card-facts { display: grid; gap: 4px; margin: 0; }
+.studio-card-facts .studio-access, .studio-card-facts .studio-purchase { font-size: .8125rem; line-height: 1.48; font-weight: 550; color: var(--grey); margin: 0; }
+.studio-card-facts .studio-access { color: var(--ink-2); }
+.studio-learn { font-size: .875rem; gap: 12px; min-height: 44px; margin-top: auto; padding-top: 7px; text-underline-offset: 3px; }
+.studio-card-visual { grid-area: visual; height: 205px; min-height: 0; border-radius: 15px; isolation: isolate; }
+.studio-card-visual::before { width: 88%; left: 50%; top: 60%; opacity: .65; }
+.studio-card-visual::after { content: none; }
+.studio-card-device { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.studio-card-device .phone { position: absolute; display: block; width: min(45%, 148px); max-width: none; top: 16px; left: 11%; right: auto; border: 1px solid #8c9bc0; border-radius: 19px; padding: 4px; background: var(--app-frame); transform: rotate(-6deg); box-shadow: 0 10px 22px #172a4638; }
+.studio-card-device .phone img { width: 100%; border-radius: 15px; }
+.studio-card-productivity .studio-card-device .phone { transform: rotate(-6deg); }
+.studio-card-device .card-preview-main { z-index: 2; }
+.studio-card-device .card-preview-side { top: 36px; left: auto; right: 9%; z-index: 1; transform: rotate(7deg); }
+.studio-card-productivity .studio-card-device .card-preview-side { transform: rotate(7deg); }
+.studio-store-row { grid-area: stores; padding: 0; gap: 10px; justify-items: stretch; align-items: center; }
+.studio-store-row a.store-download { justify-content: center; }
+.studio-store-row a.store-download img { width: 144px; }
+
+.studio-resources { padding-block: 0 34px; background: #fff; }
+.studio-resource-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.studio-resource { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid var(--line); padding: 20px 22px; border-radius: 16px; background: #f6f8fb; color: var(--ink); text-decoration: none; }
+.studio-resource:hover { border-color: var(--accent); }
+.studio-resource h2 { font-size: 1rem; font-weight: 710; }
+.studio-resource p { font-size: .875rem; line-height: 1.45; color: var(--grey); margin-top: 4px; }
+.studio-resource > span { color: var(--accent); flex: none; font-size: 1.3rem; }
+.studio-directory { padding-block: 26px 38px; }
+
+@media (min-width: 900px) {
+  .studio-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .studio-card { padding: 18px; }
+  .studio-card-visual { height: clamp(165px, 18vw, 242px); }
+}
+@media (max-width: 899px) {
+  .studio-card-grid { grid-template-columns: minmax(0, 1fr); }
+  .studio-card { grid-template-areas: "body visual" "stores stores"; grid-template-columns: minmax(0, 1fr) clamp(112px, 33%, 205px); grid-template-rows: auto auto; gap: 12px; padding: 14px; border-radius: 19px; }
+  .studio-card-visual { height: 100%; min-height: 176px; border-radius: 13px; }
+  .studio-card-device .phone { width: 83%; max-width: 116px; left: 50%; top: 11px; transform: translateX(-50%); padding: 3px; border-radius: 15px; }
+  .studio-card-productivity .studio-card-device .phone { transform: translateX(-50%); }
+  .studio-card-device .phone img { border-radius: 11px; }
+  .studio-card-device .card-preview-side { display: none; }
+  .studio-card-visual::before { width: 140%; top: 65%; }
+  .studio-card-body .studio-card-summary { font-size: .9375rem; margin: 11px 0 8px; }
+  .studio-card-facts .studio-access, .studio-card-facts .studio-purchase { font-size: .8125rem; }
+  .studio-card-id { gap: 8px; }
+  .studio-card-icon { flex-basis: 44px; }
+  .studio-card-icon .appicon { width: 44px; height: 44px; border-radius: 11px; }
+  .studio-learn { margin-top: auto; }
+  .studio-store-row { border-top: 1px solid var(--line); padding-top: 10px; }
+}
+@media (max-width: 699px) {
+  .studio-hero { padding-block: 12px 22px; }
+  .studio-hero-copy { padding: 22px 20px 18px; }
+  .studio-kicker { margin-bottom: 12px; }
+  .studio-hero h1 { font-size: clamp(2.05rem, 8.7vw, 3rem); }
+  .studio-hero .studio-lead { font-size: .9375rem; margin-top: 11px; }
+  .studio-hero .studio-actions { margin-top: 15px; }
+  .studio-hero .studio-platform-note { display: block; }
+  .studio-stage { display: none; }
+  .studio-shortcut-nav { display: block; border-top: 1px solid #90b5e33b; margin-top: 18px; padding-top: 14px; }
+  .studio-shortcut-nav ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .studio-shortcut-nav a { min-height: 69px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; color: #ecf4ff; font-size: .75rem; font-weight: 650; text-align: center; text-decoration: none; background: #fff1; border: 1px solid #a2c3e822; border-radius: 11px; padding: 7px 4px; overflow-wrap: anywhere; }
+  .studio-shortcut-nav a:hover { background: #fff2; }
+  .studio-shortcut-nav .appicon { width: 34px; height: 34px; border-radius: 9px; }
+  .studio-shortcut-nav a:focus-visible { outline-color: #fff; }
+  .studio-card { gap: 11px; padding: 12px; }
+  .studio-card-body .studio-card-summary { font-size: .875rem; line-height: 1.48; }
+  .studio-card-facts .studio-access, .studio-card-facts .studio-purchase { font-size: .75rem; }
+  .studio-card-icon { flex-basis: 38px; }
+  .studio-card-icon .appicon { width: 38px; height: 38px; border-radius: 10px; }
+  .studio-card-heading { font-size: clamp(1rem, 4.2vw, 1.2rem); }
+  .studio-category { font-size: .6875rem; }
+  .studio-learn { font-size: .8125rem; }
+  .studio-resource-grid { grid-template-columns: 1fr; gap: 9px; }
+  .studio-resource { padding: 16px; }
+  .studio-resources { padding-block: 0 24px; }
+  .studio-directory { padding-block: 18px 24px; }
+}
+@media (max-width: 359px) {
+  .studio-card { grid-template-columns: minmax(0, 1fr) 90px; gap: 9px; padding: 10px; }
+  .studio-card-icon { flex-basis: 32px; }
+  .studio-card-icon .appicon { width: 32px; height: 32px; border-radius: 8px; }
+  .studio-card-id { gap: 6px; }
+  .studio-card-heading { font-size: .975rem; }
+  .studio-card-visual { min-height: 157px; }
+  .studio-shortcut-nav a { font-size: .7rem; }
+}
+
+/* Respect the visitor's system appearance across every page. No storage, cookies or scripts needed. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #101827;
+    --mist: #182333;
+    --ink: #edf3fc;
+    --ink-2: #d2deec;
+    --grey: #aab9cd;
+    --line: #3b4a60;
+    --accent: #91c3ff;
+    --action: #254d81;
+    --frame: #34435a;
+  }
+  body::before { background: #101827; }
+  .site-header { background: #101827f5; border-bottom-color: var(--line); }
+  .studio-home, .studio-index, .app-product, .studio-hero, .studio-apps,
+  .studio-resources, .site-footer, .product-jump, .product-section { background: var(--paper); }
+  .site-footer { border-top-color: var(--line); }
+  .studio-card, .studio-resource, .support-jump a, .support-search input, .support-search-row button,
+  .principle-grid li, .chip, .link-cards a { background: #182333; }
+  .studio-card { box-shadow: 0 6px 20px #0003; }
+  .studio-card-finance { --app-panel: #253a56; --app-ring: #506681; --app-frame: #202e44; }
+  .studio-card-productivity { --app-panel: #342d49; --app-ring: #6b5b85; --app-frame: #2a253c; }
+  .studio-card-lifestyle { --app-panel: #442e28; --app-ring: #80574b; --app-frame: #523126; }
+  .studio-card-device .phone { border-color: #697d99; box-shadow: 0 12px 22px #0006; }
+  .studio-index-head, .product-gallery, .product-final, .product-info-card,
+  .support-no-results, .studio-values-grid, .studio-value-icon { background: var(--mist); }
+  .app-product-finance { --product-tint: #23354b; }
+  .app-product-productivity { --product-tint: #352e49; }
+  .app-product-lifestyle { --product-tint: #402d29; }
+  .app-product-finance .app-hero, .app-product-productivity .app-hero,
+  .app-product-lifestyle .app-hero { background: linear-gradient(150deg, var(--paper), var(--product-tint)); }
+  .product-final-card { background: var(--product-tint); }
+  .product-note { border-left-color: #7189a8; }
+  .product-gallery .phone { box-shadow: 0 12px 24px -15px #000b; }
+  .gallery-filter { background: #202f43; }
+  .gallery-filter button[aria-pressed="true"] { color: var(--ink); background: #344960; }
+  .round-btn { background: #28374c; }
+  .round-btn:hover { background: #344960; }
+  .support-search input { border-color: #75869e; }
+  .support-search input::placeholder { color: #a6b4c7; }
+  .skip { background: #edf3fc; color: #101827; }
+  .studio-primary { color: #122039; background: #f3f8ff; }
+  .studio-primary:hover { background: #dcecff; }
+  .btn-primary:not(.studio-primary) { background: #325c92; color: #fff; }
+  .btn-primary:not(.studio-primary):hover { background: #416fa5; }
+  a.store-download img { border-radius: 8px; }
+  .studio-store-pending { background: var(--mist); }
+  .studio-value-chat::after { background: var(--mist); }
+  .screen-viewer button:focus-visible, .screen-viewer a:focus-visible { outline-color: #91c3ff; }
 }

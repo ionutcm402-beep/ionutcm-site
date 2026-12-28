@@ -108,13 +108,13 @@ def icon(app, size="md", shown_override=None):
     return f'<span class="appicon appicon-{size} appicon-mono" aria-hidden="true">{e(app["monogram"])}</span>'
 
 
-# How wide each screenshot is actually shown, per place on the page (measured at 360–1440 px wide).
+# Approximate display widths used to help browsers choose the appropriate screenshot resolution.
 # Browsers use this to pick the 480 or 780 copy; the old catch-all "62vw, 300px" overstated most of them.
 SIZES = {
     "hero":       "(max-width: 599px) 161px, (max-width: 819px) 193px, (max-width: 1023px) 264px, 313px",
     "show-main":  "(max-width: 599px) 38vw, (max-width: 1023px) 275px, 236px",
     "show-side":  "(max-width: 599px) 29vw, (max-width: 1023px) 222px, 180px",
-    "card":       "(max-width: 699px) 100px, 168px",
+    "card":       "(max-width: 899px) 116px, 148px",
     "studio-hero": "(max-width: 699px) 120px, (max-width: 899px) 156px, 210px",
     "app-main":   "(max-width: 719px) 44vw, 230px",
     "app-side":   "(max-width: 719px) 40vw, 200px",
@@ -218,7 +218,8 @@ def page(path, title, desc, body, current="", og_image="/og.png", body_class="",
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
 {'<meta name="robots" content="noindex">' if path == "/404" else f'<link rel="canonical" href="{canonical}">'}
-<meta name="theme-color" content="#f9fafc">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101827" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{e(full_title)}">
@@ -259,28 +260,41 @@ def app_tone(app):
 
 
 def app_card(app, heading="h2"):
-    """Compact adaptive app card with an independent link to each store."""
+    """Responsive catalogue card with real previews and separate store links."""
     hero = screen(app, app.get("hero") or app["screens"][0]["id"])
     slug, name = app["slug"], app["name"]
     category = app.get("display_category", app.get("category", "Apps"))
+    remaining = [shot for shot in app["screens"] if shot["id"] != hero["id"]]
+    previews = phone(hero["id"], hero["alt"], "light", extra="card-preview-main", ctx="card")
+    if remaining:
+        side = remaining[0]
+        previews += phone(side["id"], side["alt"], "light", extra="card-preview-side", ctx="card")
     stores = "".join(download_button(row, name, "studio-store store-download") for row in reversed(platform_rows(app)))
-    access = f'<p class="studio-access">{e(app["card_access"])}</p>' if app.get("card_access") else ""
-    return f'''<li class="studio-card studio-card-{app_tone(app)}">
-  <a class="studio-card-visual" href="/apps/{e(slug)}" aria-label="Explore {e(name)}">
-    <div class="studio-card-device">{phone(hero["id"], hero["alt"], "light", ctx="card")}</div>
-  </a>
+    access = f'<span class="studio-access">{e(app["card_access"])}</span>' if app.get("card_access") else ""
+    purchase = f'<span class="studio-purchase">{e(app["card_purchase"])}</span>' if app.get("card_purchase") else ""
+    return f'''<li class="studio-card studio-card-{app_tone(app)}" id="app-{e(slug)}">
   <div class="studio-card-body">
     <div class="studio-card-id">
-      <span class="studio-card-icon">{icon(app, "md", "(max-width: 699px) 38px, 58px")}</span>
-      <{heading} class="studio-card-heading"><a href="/apps/{e(slug)}">{e(name)}</a></{heading}>
-      <span class="studio-category">{e(category)}</span>
+      <span class="studio-card-icon">{icon(app, "md", "48px")}</span>
+      <div class="studio-card-name">
+        <{heading} class="studio-card-heading"><a href="/apps/{e(slug)}">{e(name)}</a></{heading}>
+        <span class="studio-category">{e(category)}</span>
+      </div>
     </div>
-    <p>{e(app.get("card_summary", app["summary"]))}</p>
-    {access}
-    <a class="studio-learn" href="/apps/{e(slug)}" aria-label="Learn more about {e(name)}">Learn more <span aria-hidden="true">→</span></a>
+    <p class="studio-card-summary">{e(app.get("card_summary", app["summary"]))}</p>
+    <p class="studio-card-facts">{access}{purchase}</p>
+    <a class="studio-learn" href="/apps/{e(slug)}" aria-label="Learn more about {e(name)}">App details <span aria-hidden="true">→</span></a>
   </div>
+  <a class="studio-card-visual" href="/apps/{e(slug)}#gallery-h" aria-label="See {e(name)} screenshots">
+    <div class="studio-card-device">{previews}</div>
+  </a>
   <div class="studio-store-row" data-download-group role="group" aria-label="{e(name)} downloads">{stores}</div>
 </li>'''
+
+
+def studio_shortcuts():
+    """Mobile shortcuts to the three real product pages; no script needed."""
+    return "".join(f'<li><a href="/apps/{e(a["slug"])}">{icon(a, "sm", "36px")}<span>{e(a["name"])}</span></a></li>' for a in APPS)
 
 
 def studio_hero_phones():
@@ -292,7 +306,7 @@ def studio_hero_phones():
     out = []
     for app, position in zip(apps, positions):
         shot = screen(app, app.get("hero") or app["screens"][0]["id"])
-        out.append(phone(shot["id"], shot["alt"], "light", eager=True, extra=position, ctx="studio-hero"))
+        out.append(phone(shot["id"], shot["alt"], "light", extra=position, ctx="studio-hero"))
     return "".join(out)
 
 
@@ -308,11 +322,12 @@ def build_home():
       <div class="studio-hero-copy">
         <p class="studio-kicker">Independent app studio · UK</p>
         <h1 id="studio-title">Everyday life.<span>Made simpler.</span></h1>
-        <p class="studio-lead">Thoughtful apps for your money, your habits and the world around you. Built for real life.</p>
+        <p class="studio-lead">Track shifts and bills, build daily habits or find local offers.</p>
         <div class="studio-actions">
           <a class="btn btn-primary studio-primary" href="#apps">Explore apps <span aria-hidden="true">→</span></a>
           <p class="studio-platform-note">{e(platform_note)}</p>
         </div>
+        <nav class="studio-shortcut-nav" aria-label="Explore our apps"><ul>{studio_shortcuts()}</ul></nav>
       </div>
       <div class="studio-stage">{studio_hero_phones()}</div>
     </div>
@@ -321,17 +336,16 @@ def build_home():
 <section id="apps" class="studio-apps" aria-labelledby="studio-apps-title">
   <div class="wrap studio-wrap">
     <div class="studio-section-head">
-      <div><h2 id="studio-apps-title">Find your everyday app</h2><p>Choose the tool that fits your life.</p></div>
+      <h2 id="studio-apps-title">Explore the apps</h2>
     </div>
     <ul class="studio-card-grid">{cards}</ul>
   </div>
 </section>
-<section class="studio-values" aria-label="What you can expect">
-  <div class="wrap studio-wrap"><ul class="studio-values-grid">
-    <li><span class="studio-value-icon studio-value-privacy" aria-hidden="true">✓</span><div><h2>Privacy-conscious</h2><p>Clear about the data our apps need.</p></div></li>
-    <li><span class="studio-value-icon studio-value-phone" aria-hidden="true"></span><div><h2>iPhone and Android</h2><p>Apps for both platforms.</p></div></li>
-    <li><span class="studio-value-icon studio-value-chat" aria-hidden="true"></span><div><h2><a href="/support">Direct developer support</a></h2><p>Get help with any of our apps.</p></div></li>
-  </ul></div>
+<section class="studio-resources" aria-label="Support and privacy">
+  <div class="wrap studio-wrap"><div class="studio-resource-grid">
+    <a href="/support" class="studio-resource"><div><h2>App support</h2><p>Find answers or contact the developer.</p></div><span aria-hidden="true">→</span></a>
+    <a href="/privacy" class="studio-resource"><div><h2>Privacy information</h2><p>Read the website and individual app policies.</p></div><span aria-hidden="true">→</span></a>
+  </div></div>
 </section>'''
 
     schema = {"@context": "https://schema.org", "@graph": [
@@ -349,8 +363,8 @@ def build_apps_index():
     cards = "".join(app_card(a) for a in APPS)
     body = f'''<section class="studio-index-head">
   <div class="wrap studio-wrap">
-    <h1>Every app, in one place.</h1>
-    <p class="studio-lead">Small, focused apps for the things that matter.</p>
+    <h1>Explore our apps.</h1>
+    <p class="studio-lead">Choose an app to see its features, screenshots and download options.</p>
   </div>
 </section>
 <section class="studio-apps studio-directory" aria-label="All apps">

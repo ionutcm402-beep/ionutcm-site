@@ -66,7 +66,8 @@
       buttons.forEach(function (button) {
         button.addEventListener("click", function () { select(button.dataset.appearanceSelect); });
       });
-      select("light");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      select(prefersDark ? "dark" : "light");
       filters.hidden = false;
     }
     update();

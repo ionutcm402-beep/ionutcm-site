@@ -113,7 +113,8 @@ SIZES = {
     "hero":       "(max-width: 599px) 161px, (max-width: 819px) 193px, (max-width: 1023px) 264px, 313px",
     "show-main":  "(max-width: 599px) 38vw, (max-width: 1023px) 275px, 236px",
     "show-side":  "(max-width: 599px) 29vw, (max-width: 1023px) 222px, 180px",
-    "card":       "209px",
+    "card":       "156px",
+    "studio-hero": "(max-width: 599px) 150px, (max-width: 899px) 180px, 208px",
     "app-main":   "(max-width: 599px) 47vw, 284px",
     "app-side":   "(max-width: 599px) 43vw, 262px",
     "gallery":    "(max-width: 599px) 59vw, 265px",
@@ -155,7 +156,7 @@ def nav(current):
     return f'''<header class="site-header">
   <div class="wrap header-in">
     <a class="brand" href="/" aria-label="{BRAND}, home">{logo_img()}<span>{BRAND}</span></a>
-    <nav class="nav" aria-label="Main">{links}</nav>
+    <nav class="nav" aria-label="Main">{links}<a class="nav-contact" href="mailto:{EMAIL}">Contact</a></nav>
   </div>
 </header>'''
 
@@ -210,7 +211,7 @@ def page(path, title, desc, body, current="", og_image="/og.png", body_class="",
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
 {'<meta name="robots" content="noindex">' if path == "/404" else f'<link rel="canonical" href="{canonical}">'}
-<meta name="theme-color" content="#fbfbfd">
+<meta name="theme-color" content="#f9fafc">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{e(full_title)}">
@@ -246,84 +247,76 @@ def page(path, title, desc, body, current="", og_image="/og.png", body_class="",
     PAGES.append(path)
 
 # ------------------------------------------------------------------ sections
-def showcase(app, i):
-    """One app on the home page. Bands alternate dark/light, so any number of apps stays balanced."""
-    dark = i % 2 == 0
-    theme = theme_for(app, "dark" if dark else "light")
-    shots = app["screens"][:3]
-    hero_id = app.get("hero") or shots[0]["id"]
-    ordered = [s for s in shots if s["id"] != hero_id]
-    ordered.insert(len(ordered) // 2, screen(app, hero_id))
-    phones = "".join(phone(s["id"], s["alt"], theme, extra="phone-main" if s["id"] == hero_id else "phone-side",
-                           ctx="show-main" if s["id"] == hero_id else "show-side")
-                     for s in ordered)
-    hl = "".join(f"<li>{e(h)}</li>" for h in app["highlights"])
-    return f'''<section class="band {'band-dark' if dark else 'band-light'} showcase{' flip' if i % 2 else ''}" aria-labelledby="sc-{app['slug']}">
-  <div class="wrap showcase-in">
-    <div class="showcase-text reveal">
-      <div class="app-id">{icon(app)}<span>{e(app['name'])}</span></div>
-      <h2 id="sc-{app['slug']}" class="display">{tagline_html(app['tagline'])}</h2>
-      <p class="lede">{e(app['summary'])}</p>
-      <ul class="ticks">{hl}</ul>
-      <div class="showcase-foot">
-        <a class="btn btn-primary" href="/apps/{app['slug']}">Discover {e(app['name'])}</a>
-        <span class="store-row">{store_buttons(app)}</span>
-        <span class="availability">{e(availability_label(app))}</span>
-      </div>
-    </div>
-    <div class="phones phones-{len(ordered)} reveal">{phones}</div>
-  </div>
-</section>'''
-
-
-def app_card(app):
-    s = screen(app, app.get("hero") or app["screens"][0]["id"])
-    return f'''<li class="card-app reveal">
-  <a href="/apps/{app['slug']}" class="card-app-link">
-    <div class="card-app-shot">{phone(s['id'], s['alt'], 'light', ctx='card')}</div>
-    <div class="card-app-text">
-      <div class="app-id">{icon(app, 'sm')}<span>{e(app['name'])}</span></div>
-      <h2 class="card-title">{e(app['tagline'])}</h2>
-      <p>{e(app['summary'])}</p>
-      <span class="availability">{e(availability_label(app))}</span>
-      <span class="more" aria-hidden="true">Learn more</span>
-    </div>
+def app_card(app, heading="h2"):
+    """Reusable studio card: app detail and two independent store-download links."""
+    hero = screen(app, app.get("hero") or app["screens"][0]["id"])
+    slug = app["slug"]
+    name = app["name"]
+    category_tone = {"Finance": "finance", "Productivity": "productivity", "Lifestyle": "lifestyle"}.get(app.get("category"), "neutral")
+    stores = []
+    for row in platform_rows(app):
+        if row["url"]:
+            stores.append(f'<a class="studio-store" href="{e(row["url"])}" rel="noopener" '
+                          f'aria-label="Download {e(name)} on {e(row["store"])}">{e(row["store"])}</a>')
+        else:
+            stores.append(f'<span class="studio-store studio-store-pending">{e(row["device"])} coming soon</span>')
+    return f'''<li class="studio-card studio-card-{category_tone}">
+  <a class="studio-card-visual" href="/apps/{e(slug)}" aria-label="Explore {e(name)}">
+    <span class="studio-category">{e(app.get("category", "Apps"))}</span>
+    <div class="studio-card-device">{phone(hero["id"], hero["alt"], "light", ctx="card")}</div>
+    <span class="studio-card-icon">{icon(app, "md")}</span>
   </a>
+  <div class="studio-card-body">
+    <{heading} class="studio-card-heading"><a href="/apps/{e(slug)}">{e(name)} <span aria-hidden="true">→</span></a></{heading}>
+    <p>{e(app["summary"])}</p>
+    <div class="studio-store-row" role="group" aria-label="{e(name)} downloads">{"".join(stores)}</div>
+  </div>
 </li>'''
+
+
+def studio_hero_phones():
+    """Feature the first three app screenshots without hard-coding the app catalogue."""
+    apps = APPS[:3]
+    positions = ["studio-phone-middle", "studio-phone-left", "studio-phone-right"]
+    if len(apps) == 2:
+        positions = ["studio-phone-pair-first", "studio-phone-pair-second"]
+    out = []
+    for app, position in zip(apps, positions):
+        shot = screen(app, app.get("hero") or app["screens"][0]["id"])
+        out.append(phone(shot["id"], shot["alt"], "light", eager=True, extra=position, ctx="studio-hero"))
+    return "".join(out)
+
 
 # ------------------------------------------------------------------ pages
 def build_home():
-    first, second = APPS[0], APPS[1 % len(APPS)]
-    hero_phones = (phone(first["hero"], screen(first, first["hero"])["alt"], "light", eager=True, extra="phone-a", ctx="hero")
-                   + (phone(second["hero"], screen(second, second["hero"])["alt"], "light", eager=True, extra="phone-b", ctx="hero")
-                      if second is not first else ""))
-    showcases = "\n".join(showcase(a, i) for i, a in enumerate(APPS))
-    body = f'''<section class="hero">
-  <div class="wrap hero-in">
-    <p class="eyebrow">Independent apps from the UK</p>
-    <h1 class="display-xl">Thoughtfully simple apps.</h1>
-    <p class="lede">Useful everyday apps, designed to be simple, private and a pleasure to use.</p>
-    <a class="link-arrow" href="#apps">Explore the apps</a>
-  </div>
-  <div class="hero-phones">{hero_phones}</div>
-</section>
-<div id="apps" class="anchor"></div>
-{showcases}
-<section class="band band-mist principles" aria-labelledby="principles-h">
-  <div class="wrap">
-    <h2 id="principles-h" class="display center reveal">Built the same way, every time.</h2>
-    <ul class="principle-grid">
-      <li class="reveal"><h3>Private by design</h3><p>Each app collects only what it needs to work. There's no analytics, and your information is never sold.</p></li>
-      <li class="reveal"><h3>No sign-up to start</h3><p>Open an app and start using it. Where an account helps, like sharing deals with others, it's optional.</p></li>
-      <li class="reveal"><h3>Focused on one job</h3><p>Each app solves one everyday problem well, without extra features you have to work around.</p></li>
-    </ul>
+    cards = "".join(app_card(a, "h3") for a in APPS)
+    body = f'''<section class="studio-hero" aria-labelledby="studio-title">
+  <div class="wrap studio-wrap studio-hero-grid">
+    <div class="studio-hero-copy">
+      <p class="studio-kicker">Independent app studio · UK</p>
+      <h1 id="studio-title">Life, made a little <span>simpler.</span></h1>
+      <p class="studio-lead">Thoughtfully designed apps for your money, your habits and the world around you. Made for real life.</p>
+      <div class="studio-actions">
+        <a class="btn btn-primary studio-primary" href="#apps">Explore our apps <span aria-hidden="true">→</span></a>
+        <a class="studio-text-link" href="/about">About the studio <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="studio-stage">{studio_hero_phones()}</div>
   </div>
 </section>
-<section class="band band-light closing" aria-labelledby="closing-h">
-  <div class="wrap narrow center reveal">
-    <h2 id="closing-h" class="display">Made by one person, with care.</h2>
-    <p class="lede">I'm an independent developer in the UK, building small apps that make everyday life a little easier.</p>
-    <a class="link-arrow" href="/about">About ionutcm</a>
+<section id="apps" class="studio-apps" aria-labelledby="studio-apps-title">
+  <div class="wrap studio-wrap">
+    <div class="studio-section-head">
+      <div><h2 id="studio-apps-title">Explore our apps</h2><p>Useful tools for the things that matter.</p></div>
+      <a class="studio-text-link" href="/apps">View all apps <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="studio-card-grid">{cards}</ul>
+  </div>
+</section>
+<section class="studio-help" aria-labelledby="studio-help-title">
+  <div class="wrap studio-wrap studio-help-inner">
+    <div><h2 id="studio-help-title">Here to help.</h2><p>Find answers, privacy information or get in touch about any of our apps.</p></div>
+    <div class="studio-help-actions"><a class="btn btn-ghost" href="/support">App support <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="mailto:{EMAIL}">Contact us</a></div>
   </div>
 </section>'''
     schema = {"@context": "https://schema.org", "@graph": [
@@ -334,22 +327,21 @@ def build_home():
         {"@type": "ItemList", "name": "Apps", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/apps/{a['slug']}", "name": a["name"]} for i, a in enumerate(APPS)]}]}
     page("/", f"{BRAND} — Thoughtfully simple apps", "Useful everyday apps for Android and iPhone, designed to be simple, private and a pleasure to use. Made independently in the UK.", body,
-         schema=schema, og_alt="ionutcm: thoughtfully simple apps")
+         schema=schema, og_alt="ionutcm: thoughtfully simple apps", body_class="studio-home")
 
 
 def build_apps_index():
     cards = "".join(app_card(a) for a in APPS)
-    body = f'''<section class="page-head">
-  <div class="wrap">
-    <p class="eyebrow">Apps</p>
-    <h1 class="display-xl">Every app, in one place.</h1>
-    <p class="lede">Small, focused apps that respect your privacy.</p>
+    body = f'''<section class="studio-index-head">
+  <div class="wrap studio-wrap">
+    <h1>Every app, in one place.</h1>
+    <p class="studio-lead">Small, focused apps for the things that matter.</p>
   </div>
 </section>
-<section class="band band-light tight-top">
-  <div class="wrap"><ul class="app-grid">{cards}</ul></div>
+<section class="studio-apps studio-directory" aria-label="All apps">
+  <div class="wrap studio-wrap"><ul class="studio-card-grid">{cards}</ul></div>
 </section>'''
-    page("/apps", "Apps", "All apps by ionutcm: simple, private apps for Android and iPhone.", body, "apps")
+    page("/apps", "Apps", "All apps by ionutcm: simple, private apps for Android and iPhone.", body, "apps", body_class="studio-index")
 
 
 def build_app(app):

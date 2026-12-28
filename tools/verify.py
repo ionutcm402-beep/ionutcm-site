@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 SITE = "https://ionutcm.com"
 APPS = [a for a in json.loads((ROOT / "content/apps.json").read_text(encoding="utf-8"))["apps"] if a.get("published")]
+GUIDES = json.loads((ROOT / "content/guides.json").read_text(encoding="utf-8"))["guides"]
 
 errors = []
 checks = 0
@@ -139,6 +140,35 @@ for route in ("/", "/apps"):
     check(linked == all_stores, f"{route}: unexpected or missing store URLs")
     for app in APPS:
         check("app-" + app["slug"] in ids[route], f"{route}: missing catalogue card for {app['slug']}")
+
+guided = {a["slug"]: a for a in APPS}
+published_guides = [g for g in GUIDES if g["app"] in guided]
+check(len({g["app"] for g in GUIDES}) == len(GUIDES), "Duplicate guide entry")
+if published_guides:
+    check("/guides" in docs, "Missing guides index")
+    index_links = set(docs["/guides"].attr("a", "href")) if "/guides" in docs else set()
+    for guide in published_guides:
+        slug = guide["app"]
+        route = f"/guides/{slug}"
+        check(route in docs, f"{slug}: missing guide page")
+        check(route in index_links, f"{slug}: guide missing from directory")
+        check(route in docs[f"/apps/{slug}"].attr("a", "href"), f"{slug}: guide not linked from product")
+        check(route in docs["/support"].attr("a", "href"), f"{slug}: guide not linked from support")
+        if route not in docs:
+            continue
+        doc = docs[route]
+        links = set(doc.attr("a", "href"))
+        download_links = {a.get("href") for t, a in doc.tags if t == "a" and "data-platform" in a}
+        check(download_links == store_sets[slug], f"{slug}: incorrect guide store buttons")
+        known_screens = {shot["id"] for shot in guided[slug]["screens"]}
+        for i, step in enumerate(guide["steps"], 1):
+            check(step["screen"] in known_screens, f"{slug}: guide screenshot not part of this app")
+            check(f"step-{i}" in ids[route], f"{slug}: missing guide step {i}")
+            check(any(urlsplit(a).path == f'/assets/screens/{step["screen"]}-light.webp' for a in links),
+                  f"{slug}: missing guide screenshot link for step {i}")
+        check(f"/support#{slug}" in links, f"{slug}: guide lacks support destination")
+        check(f"/apps/{slug}#purchase-h" in links, f"{slug}: guide lacks pricing and privacy destination")
+    check("/guides" in docs["/"].attr("a", "href"), "Guides are not linked from homepage")
 
 sitemap = ElementTree.parse(PUBLIC / "sitemap.xml")
 locations = {v.text for v in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}

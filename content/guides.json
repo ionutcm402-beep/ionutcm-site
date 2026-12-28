@@ -1,0 +1,85 @@
+{
+  "guides": [
+    {
+      "app": "my-money",
+      "title": "Track your working hours and estimate your pay",
+      "seo_title": "How to track work shifts and estimate pay with My Money",
+      "summary": "Set up your job, record shifts and see your estimated earnings alongside your bills.",
+      "intro": "My Money lets you record your working hours in a pay-period calendar and calculate estimates from your own pay settings. Use this guide to get your first records set up.",
+      "screenshot_note": "Screenshots show example jobs and figures, not actual salary or payslip data.",
+      "steps": [
+        {
+          "title": "Set up your job and pay period",
+          "text": "In Settings, open Jobs and set up your job with your pay rate, pay period and payday. Enter the deduction settings you want to use for your take-home pay estimate. If you have more than one job, each can have its own pay settings; unlimited jobs require My Money Pro.",
+          "screen": "mymoney-settings"
+        },
+        {
+          "title": "Record your working days",
+          "text": "Open Calendar and tap a day to record your shift. Enter your hours, breaks and any extra earnings. Use the day types for holidays, sick days and days off where applicable. The calendar groups your entries by pay period and marks your payday.",
+          "screen": "mymoney-calendar"
+        },
+        {
+          "title": "Review estimated earnings and bills",
+          "text": "Open Overview to see the estimated income from your recorded jobs and the bills due. Use Payments to add one-off and recurring bills and record amounts paid. The wallet is a separate manual record of cash, card balances and transfers, not a bank connection.",
+          "screen": "mymoney-overview"
+        }
+      ],
+      "tip_title": "Keep a copy of your records",
+      "tip": "Your records are stored on your phone. In Settings, open Backup & restore to export a backup file and keep it somewhere safe. To move to another phone, use Backup & restore there and choose the saved file. The developer cannot recover records you have not backed up."
+    },
+    {
+      "app": "habit-dial",
+      "title": "Build a daily habit and see your monthly progress",
+      "seo_title": "How to use Habit Dial's monthly habit tracker",
+      "summary": "Create a habit, tick it off each day and understand the coloured monthly dial.",
+      "intro": "Habit Dial displays your daily habits as coloured rings on a monthly dial. Each segment represents a day. Here is how to create a habit and read your recorded progress.",
+      "screenshot_note": "Screenshots show example habits and recorded completions.",
+      "steps": [
+        {
+          "title": "Create a habit for the month",
+          "text": "Add a new habit, give it a name and choose a colour. You can choose habits for each month. The three-day trial allows all eight habits; after it, one remains free and the full unlock is a one-time purchase.",
+          "screen": "habitdial-add"
+        },
+        {
+          "title": "Mark a habit complete",
+          "text": "Use the daily checklist to tap a habit when you have done it. Tap it again if you entered it by mistake. You can choose optional reminders for individual habits on the days you select.",
+          "screen": "habitdial-list"
+        },
+        {
+          "title": "Read the monthly dial",
+          "text": "Each habit has a coloured ring and each segment represents one day. Completed days fill in as you mark them, and the centre shows how many habits you have completed today. Look back at previous months to review your recorded progress.",
+          "screen": "habitdial-dial"
+        }
+      ],
+      "tip_title": "Back up before changing phones",
+      "tip": "Habit Dial stores your records on your device and does not automatically sync them to the cloud. Export a backup in Settings, keep the file somewhere you can access from your new phone and restore it there. Restoring the purchase is separate from restoring your habit records."
+    },
+    {
+      "app": "spottedwise",
+      "title": "Find and share local offers",
+      "seo_title": "How to find and share local deals with SpottedWise",
+      "summary": "Choose an area, check offer details and share deals with the community.",
+      "intro": "SpottedWise is a community service for local offers in the UK. You can browse without an account and choose how you want to search for deals near a town or postcode.",
+      "screenshot_note": "Screenshots are illustrative examples of submitted offers, not a list of deals currently available.",
+      "steps": [
+        {
+          "title": "Choose where to look",
+          "text": "Search for a town or postcode, or choose to use your location. Browse categories such as food and drinks, things to do, shopping, beauty and wellness, and everyday services. The offers you see depend on what has been submitted for that area.",
+          "screen": "spottedwise-offers"
+        },
+        {
+          "title": "Read the offer and check with the business",
+          "text": "Open a deal to see the submitted details, which can include the price, what is included, the location, times and conditions. You can save or share an offer. Community submissions and confirmation information may be out of date, so check with the business before visiting or paying.",
+          "screen": "spottedwise-deal"
+        },
+        {
+          "title": "Share a deal you have spotted",
+          "text": "To add a deal, sign in with your email address. Account holders must be at least 18. Choose the place and enter the offer details carefully, including relevant conditions if you know them. Members can also confirm deals or report information that seems incorrect.",
+          "screen": "spottedwise-add"
+        }
+      ],
+      "tip_title": "When an offer has changed",
+      "tip": "If a listed offer appears incorrect or has ended, sign in and use the confirmation or reporting options. You can also contact the developer through the support page. A confirmation does not guarantee that the business will honour an offer."
+    }
+  ]
+}

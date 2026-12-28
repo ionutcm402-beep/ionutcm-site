@@ -29,6 +29,9 @@ e = lambda s: html.escape(str(s), quote=True)
 # ------------------------------------------------------------------ data
 data = json.load(open(os.path.join(CONTENT, "apps.json"), encoding="utf-8"))
 APPS = sorted([a for a in data["apps"] if a.get("published")], key=lambda a: a["order"])
+guide_data = json.load(open(os.path.join(CONTENT, "guides.json"), encoding="utf-8"))
+GUIDES = {g["app"]: g for g in guide_data["guides"]}
+GUIDED_APPS = [a for a in APPS if a["slug"] in GUIDES]
 PLATFORM_NAMES = {"android": ("Android", "Google Play"), "ios": ("iPhone", "App Store")}
 
 
@@ -119,6 +122,7 @@ SIZES = {
     "app-main":   "(max-width: 719px) 44vw, 230px",
     "app-side":   "(max-width: 719px) 40vw, 200px",
     "gallery":    "(max-width: 599px) 59vw, 232px",
+    "guide":      "(max-width: 599px) 172px, 190px",
     "feature":    "(max-width: 599px) 71vw, 284px",
     "privacy":    "(max-width: 599px) 65vw, 265px",
 }
@@ -180,7 +184,7 @@ def footer():
         <ul class="footer-contact"><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="tel:{PHONE_TEL}">{PHONE}</a></li></ul>
       </div>
       <nav class="footer-apps" aria-label="Apps"><h2>Apps</h2><ul>{app_links}<li><a href="/apps">All apps</a></li></ul></nav>
-      <nav class="footer-support" aria-label="Support"><h2>Support</h2><ul><li><a href="/support">App support</a></li><li><a href="/about">About the studio</a></li></ul></nav>
+      <nav class="footer-support" aria-label="Support"><h2>Support</h2><ul><li><a href="/support">App support</a></li>{'<li><a href="/guides">Getting started</a></li>' if GUIDED_APPS else ""}<li><a href="/about">About the studio</a></li></ul></nav>
       <nav class="footer-legal" aria-label="Legal"><h2>Legal</h2><details><summary>Privacy policies</summary><ul>{privacy}<li><a href="/privacy">Website privacy</a></li></ul></details><details><summary>Terms of use</summary><ul>{terms}</ul></details></nav>
     </div>
     <p class="footer-base">© {YEAR} {BRAND}<br>{e(TRADER)}<br>Correspondence address: {e(POSTAL)}</p>
@@ -341,8 +345,9 @@ def build_home():
     <ul class="studio-card-grid">{cards}</ul>
   </div>
 </section>
-<section class="studio-resources" aria-label="Support and privacy">
+<section class="studio-resources" aria-label="Guides, support and privacy">
   <div class="wrap studio-wrap"><div class="studio-resource-grid">
+    {'<a href="/guides" class="studio-resource"><div><h2>Getting started</h2><p>Step-by-step guides with actual app screens.</p></div><span aria-hidden="true">→</span></a>' if GUIDED_APPS else ""}
     <a href="/support" class="studio-resource"><div><h2>App support</h2><p>Find answers or contact the developer.</p></div><span aria-hidden="true">→</span></a>
     <a href="/privacy" class="studio-resource"><div><h2>Privacy information</h2><p>Read the website and individual app policies.</p></div><span aria-hidden="true">→</span></a>
   </div></div>
@@ -388,6 +393,10 @@ def build_app(app):
             full = asset(f"/assets/screens/{s['id']}-{theme}.webp")
             gallery += f'<li class="gallery-item" data-appearance="{e(theme)}"><a class="product-screen-link" href="{e(full)}" data-screen-caption="{e(title)}" aria-label="View {e(name)} screenshot: {e(title)}">{phone(s["id"], alt, theme)}</a><p class="gallery-cap"><b>{e(title)}</b></p></li>'
     feats = "".join(f'<li><h3>{e(f["title"])}</h3><p>{e(f["text"])}</p></li>' for f in app["features"])
+    guide_callout = ""
+    if slug in GUIDES:
+        guide = GUIDES[slug]
+        guide_callout = f'<a class="product-guide-link" href="/guides/{e(slug)}"><div><h3>Getting started</h3><p>{e(guide["title"])}</p></div><span aria-hidden="true">→</span></a>'
     questions = "".join(f'<details class="qa"><summary>{e(q["q"])}</summary><p>{e(q["a"])}</p></details>' for q in app["support"])
     links = "".join(f'<li><a href="{e(d[0])}">{e(d[1])}</a></li>' for d in legal_docs(app))
     note = f'<p class="product-note">{e(app["product_note"])}</p>' if app.get("product_note") else ""
@@ -430,6 +439,7 @@ def build_app(app):
   <div class="wrap">
     <h2 id="features-h">What you can do</h2>
     <ul class="product-feature-grid">{feats}</ul>
+    {guide_callout}
   </div>
 </section>
 <section class="product-section product-information" id="purchase-h" aria-label="Purchases and privacy">
@@ -524,9 +534,11 @@ def build_support():
     for a in APPS:
         app_jump += f'<li><a href="#{e(a["slug"])}" data-support-jump>{icon(a, "sm")}<span>{e(a["name"])}</span><span class="support-chevron" aria-hidden="true">›</span></a></li>'
         email_subject = e(quote(f"{a['name']} support"))
+        guide_link = f'<p class="support-guide-link"><a href="/guides/{e(a["slug"])}">Read the getting-started guide</a></p>' if a["slug"] in GUIDES else ""
         qa = "".join(f'<details class="qa"><summary>{e(x["q"])}</summary><p>{e(x["a"])}</p></details>' for x in a["support"])
         sections += f'''<section class="support-app" id="{a['slug']}" aria-labelledby="sup-{a['slug']}">
       <div class="app-id">{icon(a, 'sm')}<h2 id="sup-{a['slug']}">{e(a['name'])}</h2></div>
+      {guide_link}
       <div class="qa-list">{qa}</div>
       <p class="support-app-contact"><a class="btn btn-ghost" href="mailto:{EMAIL}?subject={email_subject}">Email about {e(a["name"])}</a></p>
       <p class="support-links"><a href="/apps/{a['slug']}">About the app</a>{"".join(f'<a href="{d[0]}">{e(d[1])}</a>' for d in legal_docs(a))}</p>
@@ -537,6 +549,7 @@ def build_support():
     <h1 class="display-xl">How can I help?</h1>
     <p class="lede">Choose an app to find answers or contact the developer.</p>
     <nav class="support-jump" aria-label="Choose an app"><ul>{app_jump}</ul></nav>
+    {f'<p class="support-guide-link"><a href="/guides">Browse all getting-started guides</a></p>' if GUIDED_APPS else ""}
     <div class="support-search" data-support-search hidden>
       <label for="faq-search">Search questions and answers</label>
       <div class="support-search-row"><input type="search" id="faq-search" placeholder="e.g. backup, trial, account" autocomplete="off"><button type="button" data-search-clear hidden>Clear</button></div>
@@ -553,6 +566,104 @@ def build_support():
   </div>
 </section>'''
     page("/support", "Support", "Support and contact for ionutcm apps: answers to common questions and an email address that reaches the developer.", body, "support")
+
+
+def guide_breadcrumb(path, current):
+    """Visible breadcrumb and matching structured navigation data."""
+    items = [("Home", "/"), ("Guides", "/guides")]
+    if path != "/guides":
+        items.append((current, path))
+    else:
+        items[-1] = (current, path)
+    crumbs = []
+    for i, (label, url) in enumerate(items):
+        crumbs.append(f'<span aria-current="page">{e(label)}</span>' if i == len(items)-1 else f'<a href="{e(url)}">{e(label)}</a>')
+    nav_html = '<nav class="product-breadcrumb" aria-label="Breadcrumb">' + '<span aria-hidden="true">/</span>'.join(crumbs) + '</nav>'
+    schema = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i+1, "name": label, "item": SITE+url} for i, (label, url) in enumerate(items)]}
+    return nav_html, schema
+
+
+def build_guides_index():
+    path = "/guides"
+    nav_html, breadcrumbs = guide_breadcrumb(path, "Guides")
+    cards = ""
+    for app in GUIDED_APPS:
+        g = GUIDES[app["slug"]]
+        url = f'/guides/{app["slug"]}'
+        cards += f'''<li class="guide-index-card guide-{app_tone(app)}">
+      <div class="guide-index-identity">{icon(app, "lg", "54px")}<span>{e(app["name"])}</span></div>
+      <h2><a href="{e(url)}">{e(g["title"])}</a></h2>
+      <p>{e(g["summary"])}</p>
+      <a class="guide-card-link" href="{e(url)}" aria-label="Read {e(app["name"])} guide">Read guide <span aria-hidden="true">→</span></a>
+    </li>'''
+    body = f'''<section class="guide-index-head">
+  <div class="wrap guide-wrap">
+    {nav_html}
+    <h1>Get started with your app.</h1>
+    <p class="guide-intro">Learn the basics with step-by-step instructions and real app screenshots.</p>
+  </div>
+</section>
+<section class="guide-directory" aria-label="Getting-started guides">
+  <div class="wrap guide-wrap"><ul class="guide-index-grid">{cards}</ul></div>
+</section>
+<section class="guide-help"><div class="wrap guide-wrap"><div class="guide-help-card"><div><h2>Need help with something else?</h2><p>Find answers to common questions or contact the developer.</p></div><a class="btn btn-ghost" href="/support">App support</a></div></div></section>'''
+    names = ", ".join(a["name"] for a in GUIDED_APPS)
+    description = f"Illustrated getting-started guides for {names}, with step-by-step instructions and real app screenshots."
+    schema = {"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "name": "Getting-started guides", "url": SITE+path, "inLanguage": "en-GB",
+         "description": description},
+        {"@type": "ItemList", "itemListElement": [{"@type":"ListItem", "position":i+1, "name":GUIDES[a["slug"]]["title"], "url":f'{SITE}/guides/{a["slug"]}'} for i,a in enumerate(GUIDED_APPS)]},
+        breadcrumbs]}
+    page(path, "Getting-started app guides", description, body, "support", body_class="guides-page", schema=schema, og_alt="Getting-started guides for ionutcm apps")
+
+
+def build_guide(app):
+    slug, name = app["slug"], app["name"]
+    g = GUIDES[slug]
+    path = "/guides/" + slug
+    nav_html, breadcrumbs = guide_breadcrumb(path, name)
+    steps = ""
+    jumps = ""
+    for i, step in enumerate(g["steps"], 1):
+        shot = screen(app, step["screen"])
+        url = asset(f'/assets/screens/{shot["id"]}-light.webp')
+        jumps += f'<li><a href="#step-{i}">{e(step["title"])}</a></li>'
+        steps += f'''<li class="guide-step" id="step-{i}">
+      <div class="guide-step-copy"><span class="guide-step-number" aria-hidden="true">{i}</span><h2>{e(step["title"])}</h2><p>{e(step["text"])}</p></div>
+      <div class="guide-shot"><a href="{e(url)}" aria-label="Open full-size {e(shot["title"])} screenshot">{phone(shot["id"], shot["alt"], "light", ctx="guide")}</a><p class="guide-shot-caption">{e(shot["title"])}</p></div>
+    </li>'''
+    body = f'''<article class="guide-article guide-{app_tone(app)}">
+  <header class="guide-hero">
+    <div class="wrap guide-wrap">
+      {nav_html}
+      <div class="guide-hero-identity">{icon(app, "lg", "58px")}<a href="/apps/{e(slug)}">{e(name)}</a></div>
+      <h1>{e(g["title"])}</h1>
+      <p class="guide-intro">{e(g["intro"])}</p>
+      <div class="guide-hero-actions"><a class="btn btn-primary" href="#steps">Start the guide</a><a class="btn btn-ghost" href="/apps/{e(slug)}">About {e(name)}</a></div>
+    </div>
+  </header>
+  <div class="wrap guide-wrap guide-contents" id="steps">
+    <aside class="guide-toc" aria-label="In this guide"><h2>In this guide</h2><ol>{jumps}</ol></aside>
+    <div class="guide-main">
+      <p class="guide-screenshot-note">{e(g["screenshot_note"])} Select a screenshot to open the original image.</p>
+      <ol class="guide-steps" role="list">{steps}</ol>
+      <section class="guide-tip" aria-labelledby="guide-tip-title"><h2 id="guide-tip-title">{e(g["tip_title"])}</h2><p>{e(g["tip"])}</p></section>
+      <p class="guide-limit">{e(app["product_note"])}</p>
+    </div>
+  </div>
+  <section class="guide-bottom"><div class="wrap guide-wrap">
+    <div class="guide-download"><div class="guide-download-copy">{icon(app, "lg", "54px")}<div><h2>Download {e(name)}</h2><p>{e(app["purchase_summary"])}</p></div></div><div class="product-downloads" data-download-group role="group" aria-label="{e(name)} downloads">{store_buttons(app)}</div></div>
+    <nav class="guide-bottom-links" aria-label="More information"><a href="/apps/{e(slug)}#purchase-h">Pricing and privacy</a><a href="/support#{e(slug)}">More help with {e(name)}</a><a href="/guides">All guides</a></nav>
+  </div></section>
+</article>'''
+    schema = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "name": g["seo_title"], "url": SITE+path, "description": g["summary"], "inLanguage": "en-GB",
+         "about": {"@type": "MobileApplication", "name": name, "url": f'{SITE}/apps/{slug}'},
+         "image": f'{SITE}/og-{slug}.png'}, breadcrumbs]}
+    page(path, g["seo_title"], g["summary"], body, "support",
+         body_class=f"guides-page guide-page-{app_tone(app)}", og_image=f"/og-{slug}.png", schema=schema,
+         og_alt=f'{name}: {g["title"]}')
 
 
 def build_legal(path, fragment, title, desc, app=None, side=""):
@@ -628,6 +739,10 @@ if __name__ == "__main__":
     for a in APPS:
         build_app(a)
     build_about(); build_support()
+    if GUIDED_APPS:
+        build_guides_index()
+        for a in GUIDED_APPS:
+            build_guide(a)
     build_legal("/privacy", "website-privacy.html", "Website privacy", "The ionutcm.com website sets no cookies and uses no analytics or tracking. What the host still processes, and how emails are handled.")
     for a in APPS:
         for path, _l, _s, frag, title, desc in legal_docs(a):

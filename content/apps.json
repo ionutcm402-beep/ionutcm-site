@@ -133,7 +133,11 @@
           "q": "How do I get a refund?",
           "a": "Purchases are handled by Google Play or Apple. Request a refund through Google Play (play.google.com → Order history) or Apple (reportaproblem.apple.com)."
         }
-      ]
+      ],
+      "card_summary": "Track shifts, paydays, bills and your wallet.",
+      "display_category": "Finance",
+      "seo_title": "My Money – Shift, Pay & Bills Tracker",
+      "seo_description": "Track work shifts, estimated earnings, paydays, recurring bills and your wallet with My Money for Android and iPhone."
     },
     {
       "slug": "habit-dial",
@@ -255,7 +259,11 @@
           "q": "How do I get a refund?",
           "a": "Purchases are handled by the store you used. Request a refund through Google Play (play.google.com → Order history) or Apple (reportaproblem.apple.com)."
         }
-      ]
+      ],
+      "card_summary": "Build routines. See your progress on a monthly dial.",
+      "display_category": "Productivity",
+      "seo_title": "Habit Dial – Circular Monthly Habit Tracker",
+      "seo_description": "Build habits and track your monthly progress in one circular dial. Habit Dial is available on Android and iPhone."
     },
     {
       "slug": "spottedwise",
@@ -409,7 +417,11 @@
           "q": "How do I delete my account?",
           "a": "In the app, sign in and go to Settings › Account › Delete my account. Or email contact@ionutcm.com from the address you sign in with, with the subject \"Delete my SpottedWise account\"."
         }
-      ]
+      ],
+      "card_summary": "Find and share local offers near you.",
+      "display_category": "Local deals",
+      "seo_title": "SpottedWise – Local Deals & Offers in the UK",
+      "seo_description": "Discover and share local offers in the UK, from food and drinks to everyday services. Download SpottedWise for Android and iPhone."
     }
   ]
 }

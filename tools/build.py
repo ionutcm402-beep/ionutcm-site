@@ -95,14 +95,14 @@ def screen(app, sid):
     raise KeyError(sid)
 
 # ------------------------------------------------------------------ components
-def icon(app, size="md"):
+def icon(app, size="md", shown_override=None):
     if app.get("icon"):
         base = app["icon"][:-4]
         if os.path.exists(os.path.join(OUT, base.lstrip("/") + "-88.webp")):
-            shown = {"sm": 36, "md": 44, "lg": 76}[size]
+            shown = shown_override or {"sm": "36px", "md": "44px", "lg": "76px"}[size]
             srcset = ", ".join(f"{e(asset(f'{base}-{w}.webp'))} {w}w" for w in (88, 152, 228))
             return (f'<img class="appicon appicon-{size}" src="{e(asset(base + "-152.webp"))}" srcset="{srcset}" '
-                    f'sizes="{shown}px" alt="" width="120" height="120">')
+                    f'sizes="{shown}" alt="" width="120" height="120">')
         return f'<img class="appicon appicon-{size}" src="{e(asset(app["icon"]))}" alt="" width="120" height="120">'
     return f'<span class="appicon appicon-{size} appicon-mono" aria-hidden="true">{e(app["monogram"])}</span>'
 
@@ -113,8 +113,8 @@ SIZES = {
     "hero":       "(max-width: 599px) 161px, (max-width: 819px) 193px, (max-width: 1023px) 264px, 313px",
     "show-main":  "(max-width: 599px) 38vw, (max-width: 1023px) 275px, 236px",
     "show-side":  "(max-width: 599px) 29vw, (max-width: 1023px) 222px, 180px",
-    "card":       "156px",
-    "studio-hero": "(max-width: 599px) 150px, (max-width: 899px) 180px, 208px",
+    "card":       "(max-width: 699px) 100px, 168px",
+    "studio-hero": "(max-width: 699px) 120px, (max-width: 899px) 156px, 210px",
     "app-main":   "(max-width: 599px) 47vw, 284px",
     "app-side":   "(max-width: 599px) 43vw, 262px",
     "gallery":    "(max-width: 599px) 59vw, 265px",
@@ -132,13 +132,18 @@ def phone(sid, alt, theme="light", eager=False, extra="", ctx="gallery"):
             f'width="{SCREEN_W}" height="{SCREEN_H}" {load}></figure>')
 
 
+def download_button(row, name, cls):
+    label = "Download on the" if row["store"] == "App Store" else "Get it on"
+    if not row["url"]:
+        return f'<span class="{cls} studio-store-pending">{e(row["device"])} coming soon</span>'
+    return (f'<a class="{cls}" href="{e(row["url"])}" rel="noopener" aria-label="Download {e(name)} on {e(row["store"])}">'
+            f'<span class="store-copy"><span class="store-small">{label}</span><span class="store-name">{e(row["store"])}</span></span>'
+            '<span class="store-arrow" aria-hidden="true">↓</span></a>')
+
+
 def store_buttons(app):
-    out = []
-    for r in platform_rows(app):
-        if r["url"]:
-            out.append(f'<a class="btn btn-store" href="{e(r["url"])}" rel="noopener">'
-                       f'<span class="btn-store-small">{"Download on the" if r["store"] == "App Store" else "Get it on"}</span><span>{e(r["store"])}</span></a>')
-    return "".join(out)
+    return "".join(download_button(r, app["name"], "btn btn-store store-download")
+                   for r in reversed(platform_rows(app)) if r["url"])
 
 
 def platform_chips(app, dark=False):
@@ -163,20 +168,21 @@ def nav(current):
 
 def footer():
     app_links = "".join(f'<li><a href="/apps/{a["slug"]}">{e(a["name"])}</a></li>' for a in APPS)
-    legal = "".join(f'<li><a href="{a["legal"]["privacy"]}">{e(a["name"])} privacy</a></li>'
-                    + (f'<li><a href="{a["legal"]["terms"]}">{e(a["name"])} terms</a></li>' if a["legal"].get("terms") else "") for a in APPS)
+    privacy = "".join(f'<li><a href="{a["legal"]["privacy"]}">{e(a["name"])} privacy</a></li>' for a in APPS)
+    terms = "".join(f'<li><a href="{a["legal"]["terms"]}">{e(a["name"])} terms</a></li>' for a in APPS if a["legal"].get("terms"))
     return f'''<footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand" href="/">{logo_img()}<span>{BRAND}</span></a>
-        <p>Simple, private apps for everyday life. Made independently in the United Kingdom.</p>
+        <p>Independent apps made in the UK.</p>
+        <ul class="footer-contact"><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="tel:{PHONE_TEL}">{PHONE}</a></li></ul>
       </div>
-      <nav aria-label="Apps"><h2>Apps</h2><ul>{app_links}<li><a href="/apps">All apps</a></li></ul></nav>
-      <nav aria-label="Legal"><h2>Legal</h2><ul>{legal}<li><a href="/privacy">Website privacy</a></li></ul></nav>
-      <div><h2>Contact</h2><ul><li><a href="/support">Support</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="tel:{PHONE_TEL}">{PHONE}</a></li><li><a href="/about">About</a></li></ul></div>
+      <nav class="footer-apps" aria-label="Apps"><h2>Apps</h2><ul>{app_links}<li><a href="/apps">All apps</a></li></ul></nav>
+      <nav class="footer-support" aria-label="Support"><h2>Support</h2><ul><li><a href="/support">App support</a></li><li><a href="/about">About the studio</a></li></ul></nav>
+      <nav class="footer-legal" aria-label="Legal"><h2>Legal</h2><details><summary>Privacy policies</summary><ul>{privacy}<li><a href="/privacy">Website privacy</a></li></ul></details><details><summary>Terms of use</summary><ul>{terms}</ul></details></nav>
     </div>
-    <p class="footer-base">© {YEAR} {BRAND}. Independent apps made in the UK.<br>{e(TRADER)}<br>Correspondence address: {e(POSTAL)}</p>
+    <p class="footer-base">© {YEAR} {BRAND}<br>{e(TRADER)}<br>Correspondence address: {e(POSTAL)}</p>
   </div>
 </footer>'''
 
@@ -247,30 +253,30 @@ def page(path, title, desc, body, current="", og_image="/og.png", body_class="",
     PAGES.append(path)
 
 # ------------------------------------------------------------------ sections
+def app_tone(app):
+    return {"Finance": "finance", "Productivity": "productivity", "Lifestyle": "lifestyle"}.get(app.get("category"), "neutral")
+
+
 def app_card(app, heading="h2"):
-    """Reusable studio card: app detail and two independent store-download links."""
+    """Compact adaptive app card with an independent link to each store."""
     hero = screen(app, app.get("hero") or app["screens"][0]["id"])
-    slug = app["slug"]
-    name = app["name"]
-    category_tone = {"Finance": "finance", "Productivity": "productivity", "Lifestyle": "lifestyle"}.get(app.get("category"), "neutral")
-    stores = []
-    for row in platform_rows(app):
-        if row["url"]:
-            stores.append(f'<a class="studio-store" href="{e(row["url"])}" rel="noopener" '
-                          f'aria-label="Download {e(name)} on {e(row["store"])}">{e(row["store"])}</a>')
-        else:
-            stores.append(f'<span class="studio-store studio-store-pending">{e(row["device"])} coming soon</span>')
-    return f'''<li class="studio-card studio-card-{category_tone}">
+    slug, name = app["slug"], app["name"]
+    category = app.get("display_category", app.get("category", "Apps"))
+    stores = "".join(download_button(row, name, "studio-store store-download") for row in reversed(platform_rows(app)))
+    return f'''<li class="studio-card studio-card-{app_tone(app)}">
   <a class="studio-card-visual" href="/apps/{e(slug)}" aria-label="Explore {e(name)}">
-    <span class="studio-category">{e(app.get("category", "Apps"))}</span>
     <div class="studio-card-device">{phone(hero["id"], hero["alt"], "light", ctx="card")}</div>
-    <span class="studio-card-icon">{icon(app, "md")}</span>
   </a>
   <div class="studio-card-body">
-    <{heading} class="studio-card-heading"><a href="/apps/{e(slug)}">{e(name)} <span aria-hidden="true">→</span></a></{heading}>
-    <p>{e(app["summary"])}</p>
-    <div class="studio-store-row" role="group" aria-label="{e(name)} downloads">{"".join(stores)}</div>
+    <div class="studio-card-id">
+      <span class="studio-card-icon">{icon(app, "md", "(max-width: 699px) 38px, 58px")}</span>
+      <{heading} class="studio-card-heading"><a href="/apps/{e(slug)}">{e(name)}</a></{heading}>
+      <span class="studio-category">{e(category)}</span>
+    </div>
+    <p>{e(app.get("card_summary", app["summary"]))}</p>
+    <a class="studio-learn" href="/apps/{e(slug)}" aria-label="Learn more about {e(name)}">Learn more <span aria-hidden="true">→</span></a>
   </div>
+  <div class="studio-store-row" role="group" aria-label="{e(name)} downloads">{stores}</div>
 </li>'''
 
 
@@ -290,35 +296,41 @@ def studio_hero_phones():
 # ------------------------------------------------------------------ pages
 def build_home():
     cards = "".join(app_card(a, "h3") for a in APPS)
+    platform_note = "Available on iPhone and Android" if all(
+        all((a["platforms"].get(p) or {}).get("status") == "available" and (a["platforms"].get(p) or {}).get("url") for p in ("android", "ios"))
+        for a in APPS) else "Explore available platforms"
     body = f'''<section class="studio-hero" aria-labelledby="studio-title">
-  <div class="wrap studio-wrap studio-hero-grid">
-    <div class="studio-hero-copy">
-      <p class="studio-kicker">Independent app studio · UK</p>
-      <h1 id="studio-title">Life, made a little <span>simpler.</span></h1>
-      <p class="studio-lead">Thoughtfully designed apps for your money, your habits and the world around you. Made for real life.</p>
-      <div class="studio-actions">
-        <a class="btn btn-primary studio-primary" href="#apps">Explore our apps <span aria-hidden="true">→</span></a>
-        <a class="studio-text-link" href="/about">About the studio <span aria-hidden="true">↗</span></a>
+  <div class="wrap studio-wrap">
+    <div class="studio-hero-grid">
+      <div class="studio-hero-copy">
+        <p class="studio-kicker">Independent app studio · UK</p>
+        <h1 id="studio-title">Everyday life.<span>Made simpler.</span></h1>
+        <p class="studio-lead">Thoughtful apps for your money, your habits and the world around you. Built for real life.</p>
+        <div class="studio-actions">
+          <a class="btn btn-primary studio-primary" href="#apps">Explore apps <span aria-hidden="true">→</span></a>
+          <p class="studio-platform-note">{e(platform_note)}</p>
+        </div>
       </div>
+      <div class="studio-stage">{studio_hero_phones()}</div>
     </div>
-    <div class="studio-stage">{studio_hero_phones()}</div>
   </div>
 </section>
 <section id="apps" class="studio-apps" aria-labelledby="studio-apps-title">
   <div class="wrap studio-wrap">
     <div class="studio-section-head">
-      <div><h2 id="studio-apps-title">Explore our apps</h2><p>Useful tools for the things that matter.</p></div>
-      <a class="studio-text-link" href="/apps">View all apps <span aria-hidden="true">→</span></a>
+      <div><h2 id="studio-apps-title">Find your everyday app</h2><p>Choose the tool that fits your life.</p></div>
     </div>
     <ul class="studio-card-grid">{cards}</ul>
   </div>
 </section>
-<section class="studio-help" aria-labelledby="studio-help-title">
-  <div class="wrap studio-wrap studio-help-inner">
-    <div><h2 id="studio-help-title">Here to help.</h2><p>Find answers, privacy information or get in touch about any of our apps.</p></div>
-    <div class="studio-help-actions"><a class="btn btn-ghost" href="/support">App support <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="mailto:{EMAIL}">Contact us</a></div>
-  </div>
+<section class="studio-values" aria-label="What you can expect">
+  <div class="wrap studio-wrap"><ul class="studio-values-grid">
+    <li><span class="studio-value-icon studio-value-privacy" aria-hidden="true">✓</span><div><h2>Privacy-conscious</h2><p>Clear about the data our apps need.</p></div></li>
+    <li><span class="studio-value-icon studio-value-phone" aria-hidden="true"></span><div><h2>iPhone and Android</h2><p>Apps for both platforms.</p></div></li>
+    <li><span class="studio-value-icon studio-value-chat" aria-hidden="true"></span><div><h2><a href="/support">Direct developer support</a></h2><p>Get help with any of our apps.</p></div></li>
+  </ul></div>
 </section>'''
+
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "@id": f"{SITE}/#website", "url": f"{SITE}/", "name": BRAND, "inLanguage": "en-GB",
          "publisher": {"@id": f"{SITE}/#developer"}},
@@ -326,7 +338,7 @@ def build_home():
          "url": f"{SITE}/about", "email": EMAIL, "image": f"{SITE}/icon-512.png"},
         {"@type": "ItemList", "name": "Apps", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/apps/{a['slug']}", "name": a["name"]} for i, a in enumerate(APPS)]}]}
-    page("/", f"{BRAND} — Thoughtfully simple apps", "Useful everyday apps for Android and iPhone, designed to be simple, private and a pleasure to use. Made independently in the UK.", body,
+    page("/", f"{BRAND} — Thoughtfully simple apps", "Independent UK apps for Android and iPhone: track shifts and pay with My Money, build habits with Habit Dial, and discover local offers with SpottedWise.", body,
          schema=schema, og_alt="ionutcm: thoughtfully simple apps", body_class="studio-home")
 
 
@@ -448,8 +460,8 @@ def build_app(app):
     </ul>
   </div>
 </section>'''
-    page(f"/apps/{slug}", f"{app['name']} — {app['tagline']}", f"{app['name']}: {app['summary']}", body, "apps",
-         og_image=f"/og-{slug}.png", schema=app_schema(app), og_alt=f"{app['name']}: {app['tagline']}")
+    page(f"/apps/{slug}", app.get("seo_title", f"{app['name']} — {app['tagline']}"), app.get("seo_description", f"{app['name']}: {app['summary']}"), body, "apps",
+         body_class=f"app-product app-product-{app_tone(app)}", og_image=f"/og-{slug}.png", schema=app_schema(app), og_alt=f"{app['name']}: {app['tagline']}")
 
 
 def app_schema(app):

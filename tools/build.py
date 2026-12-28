@@ -176,7 +176,7 @@ def footer():
       <nav aria-label="Legal"><h2>Legal</h2><ul>{legal}<li><a href="/privacy">Website privacy</a></li></ul></nav>
       <div><h2>Contact</h2><ul><li><a href="/support">Support</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="tel:{PHONE_TEL}">{PHONE}</a></li><li><a href="/about">About</a></li></ul></div>
     </div>
-    <p class="footer-base">© {YEAR} {BRAND}. Independent apps made in the UK.<br>{e(TRADER)} · {e(POSTAL)} (postal address only, not an office you can visit)</p>
+    <p class="footer-base">© {YEAR} {BRAND}. Independent apps made in the UK.<br>{e(TRADER)}<br>Correspondence address: {e(POSTAL)}</p>
   </div>
 </footer>'''
 

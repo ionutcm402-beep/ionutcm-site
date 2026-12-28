@@ -521,3 +521,97 @@ html { scroll-padding-top: 92px; }
   .studio-card, .store-download { transition: none; }
   .studio-card:hover { transform: none; }
 }
+
+/* App product pages: show actual screens and clearly separate features, purchases and policies. */
+.app-product-finance { --product-tint: #e6edf7; }
+.app-product-productivity { --product-tint: #f1edf9; }
+.app-product-lifestyle { --product-tint: #f8eae0; }
+.product-hero { padding: clamp(28px, 5vw, 64px) 0; }
+.product-hero-in { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 26px; max-width: 1180px; }
+.product-hero-copy { min-width: 0; }
+.product-back { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; font-weight: 600; color: var(--accent); text-decoration: none; margin-bottom: 12px; }
+.product-back:hover { text-decoration: underline; }
+.product-identity, .product-final-identity { display: flex; gap: 14px; align-items: center; }
+.product-identity .appicon, .product-final-identity .appicon { width: 64px; height: 64px; border-radius: 16px; flex: none; }
+.product-name { font-size: 1.25rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+.product-category { font-size: .875rem; color: var(--grey); margin-top: 4px; }
+.product-hero h1 { font-size: clamp(2rem, 4.5vw, 3.7rem); font-weight: 750; letter-spacing: -.055em; line-height: 1.08; margin-top: 22px; max-width: 13em; }
+.product-lead { font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.65; color: var(--grey); margin-top: 15px; max-width: 36em; }
+.product-downloads { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 22px; }
+.product-purchase-summary { color: var(--ink); font-size: .875rem; font-weight: 600; margin-top: 10px; }
+.product-note { color: var(--grey); font-size: .875rem; line-height: 1.55; margin-top: 16px; padding-left: 12px; border-left: 3px solid #9aaabf; max-width: 36em; }
+.product-hero-phones { padding: 8px 6px 18px; align-items: center; }
+.product-hero-phones .phone { width: min(230px, 49%); flex: none; }
+.product-hero-phones .phone-side { margin-left: 3%; width: min(200px, 43%); transform: translateY(4%); }
+.product-hero-phones .phone-main { transform: translateY(-1%); }
+.product-hero-phones .phone img { display: block; }
+.product-section { padding: clamp(32px, 5vw, 64px) 0; background: #fff; }
+.product-section > .wrap { max-width: 1180px; }
+.product-section h2 { font-size: clamp(1.45rem, 2.5vw, 2rem); font-weight: 710; line-height: 1.2; letter-spacing: -.035em; }
+.product-section-caption { font-size: .875rem; color: var(--grey); line-height: 1.5; margin-top: 8px; }
+.product-gallery { background: #f7f9fc; }
+.product-gallery .gallery { margin-top: 22px; scrollbar-width: thin; scrollbar-color: #a6b3c4 transparent; scroll-snap-type: x proximity; }
+.product-gallery .gallery::-webkit-scrollbar { display: block; height: 7px; }
+.product-gallery .gallery::-webkit-scrollbar-thumb { background: #a6b3c4; border-radius: 20px; }
+.product-gallery .gallery-track { gap: 20px; padding-inline: max(var(--gutter), calc((100vw - 1180px) / 2 + 24px)); padding-bottom: 16px; }
+.product-gallery .gallery-item { width: clamp(176px, 59vw, 232px); scroll-snap-align: start; }
+.product-screen-link { display: block; border-radius: 24px; }
+.product-screen-link:focus-visible { outline-offset: 4px; }
+.product-gallery .phone { box-shadow: 0 12px 24px -15px #12203970; }
+.product-gallery .gallery-cap { margin-top: 10px; font-size: .875rem; }
+.product-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+.product-feature-grid li { min-width: 0; border: 1px solid var(--line); padding: clamp(16px, 2.4vw, 24px); border-radius: 16px; }
+.product-feature-grid h3 { font-size: 1.05rem; font-weight: 710; letter-spacing: -.015em; line-height: 1.3; }
+.product-feature-grid p { margin-top: 7px; font-size: .9375rem; line-height: 1.55; color: var(--grey); }
+.product-information { padding-block: 0; }
+.product-info-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.product-info-card { border-radius: 18px; background: #f4f7fa; padding: clamp(18px, 3vw, 30px); }
+.product-info-card h2 { font-size: 1.3rem; }
+.product-info-card p { color: var(--grey); margin-top: 10px; font-size: .9375rem; line-height: 1.65; }
+.product-text-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 9px; color: var(--accent); font-weight: 650; font-size: .9rem; text-underline-offset: 3px; }
+.product-faq-inner { max-width: 840px !important; }
+.product-faq .qa summary { font-size: 1rem; }
+.product-faq .qa p { font-size: .9375rem; line-height: 1.65; }
+.product-final { background: #f8fafc; }
+.product-final-card { background: var(--product-tint, #e6edf7); padding: clamp(20px, 3.5vw, 38px); border-radius: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.product-final-card h2 { font-size: clamp(1.3rem, 2.4vw, 1.65rem); }
+.product-final-card p { color: var(--grey); font-size: .875rem; margin-top: 6px; line-height: 1.5; }
+.product-final-card .product-downloads { margin-top: 0; }
+.product-legal { margin-top: 30px; }
+.product-legal h2 { font-size: .9375rem; }
+.product-legal ul { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px; }
+.product-legal a { min-height: 44px; display: inline-flex; align-items: center; color: var(--grey); font-size: .875rem; text-underline-offset: 3px; }
+.product-legal a:hover { color: var(--accent); }
+
+/* Reuse the existing store badge artwork at its original aspect ratio. */
+a.store-download, .app-hero a.store-download { min-width: 0; min-height: 48px; border: 0; padding: 0; border-radius: 8px; background: transparent; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; }
+a.store-download img { display: block; width: 144px; max-width: 100%; height: auto; aspect-ratio: 3 / 1; }
+a.store-download:hover { background: transparent; filter: brightness(1.13); }
+a.store-download:focus-visible { outline-offset: 3px; }
+.studio-store-row { justify-items: center; }
+.studio-store-row a.store-download { width: 100%; }
+.studio-store-row a.store-download img { width: min(144px, 100%); }
+@media (min-width: 720px) {
+  .product-hero-in { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); }
+}
+@media (min-width: 900px) {
+  .product-feature-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .product-hero { padding-block: 16px 25px; }
+  .product-hero-in { gap: 20px; }
+  .product-hero h1 { margin-top: 17px; }
+  .product-back { margin-bottom: 6px; }
+  .product-hero-phones { max-width: 400px; width: 100%; justify-self: center; }
+  .product-identity .appicon, .product-final-identity .appicon { width: 54px; height: 54px; border-radius: 14px; }
+  .product-downloads { gap: 10px; }
+  .product-downloads a.store-download { flex: 1 1 120px; max-width: 144px; min-width: 0; }
+  .product-information .product-info-grid { grid-template-columns: 1fr; }
+  .product-feature-grid { gap: 9px; }
+  .product-feature-grid p { font-size: .875rem; }
+  .product-gallery .gallery-track { gap: 15px; }
+}
+@media (max-width: 359px) {
+  .product-feature-grid { grid-template-columns: 1fr; }
+  .product-downloads a.store-download { flex: 1 1 112px; max-width: 144px; }
+}

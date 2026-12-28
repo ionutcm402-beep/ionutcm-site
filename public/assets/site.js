@@ -17,6 +17,20 @@
     });
   }
 
+  // Put the matching store first on a phone or tablet. Never redirect, hide a store,
+  // store device information or send it anywhere. Desktop retains the original order.
+  var ua = navigator.userAgent || "";
+  var platform = /Android/i.test(ua) ? "android" :
+    (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) ? "ios" : "";
+  if (platform) {
+    document.querySelectorAll("[data-download-group]").forEach(function (group) {
+      var preferred = group.querySelector('[data-platform="' + platform + '"]');
+      if (preferred && preferred !== group.firstElementChild) {
+        group.insertBefore(preferred, group.firstElementChild);
+      }
+    });
+  }
+
   // Gallery buttons: shown only where the strip actually overflows.
   document.querySelectorAll(".gallery").forEach(function (g) {
     var head = g.previousElementSibling;

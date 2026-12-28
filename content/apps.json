@@ -10,8 +10,8 @@
       "icon": "/assets/icons/my-money.png",
       "category": "Finance",
       "tagline": "Your money. Made simple.",
-      "summary": "Track your shifts, earnings, payments and wallet in one simple place.",
-      "description": "My Money brings your shifts, what you'll be paid, the payments going out, the money you hold and your holiday allowance into one calm place. Everything is worked out on your phone and stays there.",
+      "summary": "Record shifts, estimate earnings and track bills and wallet balances.",
+      "description": "Log your working hours, estimate earnings from your own pay settings, and keep track of bills, wallet balances and holiday allowance.",
       "highlights": [
         "Record shifts, hours and earnings",
         "Track your holiday allowance",
@@ -66,28 +66,32 @@
       ],
       "features": [
         {
-          "title": "Shifts your way",
-          "text": "Split shifts, several shifts a day, overtime, holidays and sick days, with extra money on any day."
+          "title": "Work calendar",
+          "text": "Record shifts, breaks, extra earnings, holidays and sick days across your pay periods."
         },
         {
-          "title": "Several jobs, one view",
-          "text": "Each job keeps its own pay rate, pay period and payday. Overview adds them together."
+          "title": "Pay estimates",
+          "text": "Use your own hourly rates and deduction settings to estimate gross and take-home pay."
         },
         {
-          "title": "Estimated take-home pay",
-          "text": "Gross and estimated take-home pay from your own rates and deduction setting, with the pay for each line of hours in the period breakdown."
+          "title": "Bills and payments",
+          "text": "Organise recurring and one-off payments and mark amounts paid."
         },
         {
-          "title": "Optional app lock",
-          "text": "A 4- or 6-digit PIN, with fingerprint, face or Face ID, locking straight away or after 1 or 5 minutes."
+          "title": "Manual wallet",
+          "text": "Log cash, card transactions and transfers to keep track of your recorded balances."
         },
         {
-          "title": "Backups you keep",
-          "text": "Save a backup file wherever you like and restore it on a new phone."
+          "title": "Holiday allowance",
+          "text": "Set your holiday year and allowance in days or hours, and record time used."
+        },
+        {
+          "title": "Jobs and paydays",
+          "text": "Give each job its own pay settings and see upcoming paydays. Unlimited jobs require Pro."
         }
       ],
-      "privacy": "No account, no server and no bank connection. Your records are stored only on your phone and never sent to us, and your app lock PIN itself is never stored. No adverts and no analytics, on Android and iPhone.",
-      "pricing": "Free to download. My Money Pro is a one-time purchase that unlocks unlimited jobs and advanced pay adjustments. No subscription.",
+      "privacy": "My Money works offline without an account or bank connection. Records are kept on your device, with optional PIN and biometric locking on supported devices. You can export and restore your own backups. The app has no adverts or analytics.",
+      "pricing": "Free to download. A one-time My Money Pro purchase unlocks unlimited jobs and advanced pay adjustments. There is no subscription. The purchase screen shows the store price before you buy.",
       "platforms": {
         "android": {
           "status": "available",
@@ -106,8 +110,12 @@
       },
       "support": [
         {
+          "q": "Are the pay figures exact?",
+          "a": "No. My Money calculates estimates from your entries and pay settings. Compare the figures with your employer's payslip; the app does not calculate official payroll."
+        },
+        {
           "q": "How do I get My Money Pro back on a new phone?",
-          "a": "Sign in to the same Google or Apple account you bought it with, open My Money, go to Settings → My Money Pro and tap Restore purchase."
+          "a": "Restore purchases using the same store account you originally used. Open My Money Pro in Settings and choose Restore purchase. Purchases made on one platform do not automatically transfer to the other."
         },
         {
           "q": "How do I move my records to a new phone?",
@@ -123,7 +131,7 @@
         },
         {
           "q": "Does My Money show adverts?",
-          "a": "No. My Money has no adverts and no analytics, on Android and iPhone. If you still see an advert on Android, update the app from Google Play."
+          "a": "No. The current app has no adverts or analytics on Android or iPhone."
         },
         {
           "q": "How do I delete all my data?",
@@ -134,10 +142,14 @@
           "a": "Purchases are handled by Google Play or Apple. Request a refund through Google Play (play.google.com → Order history) or Apple (reportaproblem.apple.com)."
         }
       ],
-      "card_summary": "Track shifts, paydays, bills and your wallet.",
+      "card_summary": "Track shifts, estimated pay, bills and your wallet.",
       "display_category": "Finance",
       "seo_title": "My Money – Shift, Pay & Bills Tracker",
-      "seo_description": "Track work shifts, estimated earnings, paydays, recurring bills and your wallet with My Money for Android and iPhone."
+      "seo_description": "Track work shifts, estimated earnings, paydays, recurring bills and your wallet with My Money for Android and iPhone.",
+      "product_headline": "Track your shifts, pay and bills.",
+      "purchase_summary": "Free download · Optional one-time Pro upgrade",
+      "product_note": "Pay figures are estimates based on the information you enter, not official payslips or financial advice. Wallet balances are recorded manually; the app does not connect to your bank.",
+      "free_download": true
     },
     {
       "slug": "habit-dial",
@@ -148,10 +160,10 @@
       "icon": "/assets/icons/habit-dial.png",
       "category": "Productivity",
       "tagline": "Small habits. Clear progress.",
-      "summary": "A simple circular habit tracker that makes daily progress easy to see.",
-      "description": "Habit Dial turns each month into a single dial. Every habit is a ring, every day is a segment, and a glance shows how the month is going. It works offline, with nothing to sign up for.",
+      "summary": "A circular habit tracker with a daily checklist and monthly history.",
+      "description": "Give each daily habit a coloured ring on a monthly dial. Mark habits as complete, look back at previous months and set optional reminders.",
       "highlights": [
-        "Track up to eight daily habits",
+        "Track up to eight habits during the trial or with the full unlock",
         "See the whole month on one dial",
         "Mark a habit done with one tap",
         "Optional reminders on the days you choose",
@@ -184,7 +196,7 @@
       "steps": [
         {
           "title": "Set up your habits",
-          "text": "Add up to eight daily habits for the month and give each one a colour. Each habit becomes a ring on the dial.",
+          "text": "Add daily habits and give each a colour. Track up to eight during the trial or with the full unlock.",
           "screen": "habitdial-add"
         },
         {
@@ -200,24 +212,32 @@
       ],
       "features": [
         {
-          "title": "Light and dark",
-          "text": "Follows your phone's appearance, or choose one yourself."
+          "title": "Monthly dial",
+          "text": "A coloured ring for each habit and a segment for each day show your recorded progress."
+        },
+        {
+          "title": "Daily checklist",
+          "text": "Tap to mark a habit as complete, and tap again to undo."
+        },
+        {
+          "title": "Monthly history",
+          "text": "Look back at previous months and choose which habits you track in a new month."
         },
         {
           "title": "Reminders",
-          "text": "An optional reminder for each habit, on the days you choose. Skipped once you have ticked it."
+          "text": "Choose optional reminders for individual habits on the days you select."
         },
         {
-          "title": "Optional App Lock",
-          "text": "A 4- or 6-digit PIN, with fingerprint, face unlock or Face ID. Habit Dial is hidden in the recent-apps screen while it's on."
+          "title": "Appearance",
+          "text": "Use light or dark appearance."
         },
         {
-          "title": "Backups you keep",
-          "text": "Create a backup file yourself and restore it when you need to."
+          "title": "App lock and backup",
+          "text": "Set an optional PIN or supported biometric lock, and export your own backup."
         }
       ],
-      "privacy": "No account, no server, no cloud sync, no adverts and no analytics. Your habits are stored only on your phone, encrypted, and left out of cloud backups (Android backup and iCloud). Reminders are created and shown on your phone; nothing is sent anywhere.",
-      "pricing": "Free to download, with a three-day trial of all eight habits. One habit stays free forever; a one-time lifetime unlock adds all eight. No subscription.",
+      "privacy": "Habit Dial works offline without an account, adverts or analytics. Habit records stay on your device, with optional PIN and biometric locking on supported devices. Reminders are local, and manual backup files can be exported and restored.",
+      "pricing": "Free to download, with a three-day trial of all eight habits. After the trial, one habit remains available for free; unlock all eight with a one-time purchase. No subscription. The purchase screen shows the store price before you buy.",
       "platforms": {
         "android": {
           "status": "available",
@@ -236,24 +256,28 @@
       },
       "support": [
         {
+          "q": "What happens after the three-day trial?",
+          "a": "One habit remains free. A one-time purchase unlocks all eight. There is no subscription."
+        },
+        {
           "q": "How do I restore the lifetime unlock on a new phone?",
           "a": "Open Habit Dial on the new phone and tap Settings → Restore purchase, signed in to the same Google account (Android) or Apple Account (iPhone) you bought it with. A purchase on Android doesn't carry over to iPhone, or the other way round."
         },
         {
           "q": "How do I move my habits to a new phone?",
-          "a": "Create a backup file in Habit Dial's Settings, keep it somewhere you can reach from the new phone, then restore it there. Android cloud backup is turned off for the app, so it won't copy your habits by itself."
+          "a": "Export a backup file in Habit Dial's Settings and keep it somewhere you can access from the new phone, then restore it there. Habit Dial does not automatically sync your habits to the cloud."
         },
         {
           "q": "I forgot my App Lock PIN.",
-          "a": "Use fingerprint or face unlock if you turned it on. If not, the only way back in is to clear the app's data in Android settings, which also deletes your habits unless you have a backup."
+          "a": "Try biometric unlock if you enabled it. If you cannot unlock the app, you may need to clear the app data on Android or delete and reinstall the app on iPhone. This can delete your habits unless you have a backup. Keep a copy of any backup files before resetting."
         },
         {
           "q": "Why didn’t my reminder arrive?",
-          "a": "Check that notifications are on for Habit Dial in your phone’s Settings → Apps → Habit Dial → Notifications, and that battery saving isn’t stopping the app. Reminders can arrive a few minutes late while the phone saves battery. There’s no reminder on a day you’ve already ticked the habit. If you haven’t opened Habit Dial for three weeks, reminders pause until you open it again."
+          "a": "Check your phone's notification permissions for Habit Dial and your reminder schedule. On Android, battery-saving settings can delay notifications. Reminders for habits already marked complete may be skipped."
         },
         {
           "q": "How do I delete all my data?",
-          "a": "In Habit Dial, go to Settings → Delete all data. Uninstalling the app also deletes everything."
+          "a": "In Habit Dial, use Settings → Delete all data. Uninstalling also removes the app's local habit data. Delete any backup files you exported if you want to remove those copies as well."
         },
         {
           "q": "How do I get a refund?",
@@ -263,7 +287,11 @@
       "card_summary": "Build routines. See your progress on a monthly dial.",
       "display_category": "Productivity",
       "seo_title": "Habit Dial – Circular Monthly Habit Tracker",
-      "seo_description": "Build habits and track your monthly progress in one circular dial. Habit Dial is available on Android and iPhone."
+      "seo_description": "Build habits and track your monthly progress in one circular dial. Habit Dial is available on Android and iPhone.",
+      "product_headline": "See your habits across the month.",
+      "purchase_summary": "Free download · 3-day trial of all eight habits",
+      "product_note": "After the trial, one habit remains free. A one-time purchase unlocks all eight habits.",
+      "free_download": true
     },
     {
       "slug": "spottedwise",
@@ -277,12 +305,12 @@
         "light"
       ],
       "tagline": "Local deals. Spotted by locals.",
-      "summary": "Find and share deals near you in the UK, checked by the people who use them.",
-      "description": "SpottedWise brings local deals into one place: lunch offers, happy hours, things to do, shopping and everyday services. Deals are shared by the community, and people say whether a deal is still on, so you can see when it was last checked.",
+      "summary": "Browse and share community-submitted local offers in the UK.",
+      "description": "Browse local offers shared by the community in the UK, from food and drinks to shopping, activities, beauty and everyday services. Search by town or postcode, or choose to use your location.",
       "highlights": [
         "Browse local deals without an account",
         "Five categories, from food to everyday services",
-        "See when each deal was last checked",
+        "See confirmation details when available",
         "Save deals and share them with friends",
         "Add a deal you've spotted in a few steps"
       ],
@@ -291,45 +319,53 @@
         {
           "id": "spottedwise-offers",
           "title": "Offers",
-          "alt": "SpottedWise Offers screen listing nearby deals with prices, times and when each was last checked",
-          "headline": "Deals near you, at a glance.",
-          "text": "Choose a town, a postcode or your current location and a distance. Each deal shows the price, when it's on next and when someone last checked it."
+          "alt": "SpottedWise Offers screen listing local offers with prices and availability information",
+          "headline": "Browse local offers.",
+          "text": "Search by town, postcode or optional location. See available offer details and confirmation information."
         },
         {
           "id": "spottedwise-deal",
           "title": "Deal details",
           "alt": "SpottedWise deal page for a burger, fries and shake at £11.95, showing what's included, conditions and times",
-          "headline": "Everything you need to know.",
-          "text": "What's included and what isn't, the conditions, the days and times, and where to find it. Save it for later or share it with a friend."
+          "headline": "See offer details.",
+          "text": "View details that have been submitted, such as what's included, conditions, times and location. Check with the business before visiting."
         },
         {
           "id": "spottedwise-add",
           "title": "Add a deal",
           "alt": "SpottedWise Add a deal screen with a place search and five deal categories",
           "headline": "Spotted one? Share it.",
-          "text": "Find the place, then type the offer, or take photos of a leaflet or menu and the app fills in the details for you to check. Deals you share help everyone nearby save."
+          "text": "Find the place and enter the offer details to share it with the community."
         }
       ],
       "features": [
         {
-          "title": "Checked by the community",
-          "text": "People say whether a deal is still on, so you can see when it was last confirmed."
+          "title": "Local search",
+          "text": "Look for offers by town or postcode, or optionally use your location."
         },
         {
-          "title": "Search your way",
-          "text": "Look by town or postcode, or use your location only if you choose to."
+          "title": "Five categories",
+          "text": "Explore food and drinks, things to do, shopping, beauty and wellness, and everyday services."
         },
         {
-          "title": "Saved deals",
-          "text": "Keep the deals you like in one list. Sign in and they follow you to your other devices."
+          "title": "Offer details",
+          "text": "See available prices, terms and times, along with confirmation information when provided."
         },
         {
-          "title": "Fair and moderated",
-          "text": "Anyone can report a deal that's wrong, and reports are reviewed. Businesses can ask for corrections."
+          "title": "Save and share",
+          "text": "Keep offers you are interested in and share them with others."
+        },
+        {
+          "title": "Contribute a deal",
+          "text": "Sign in to submit an offer you have spotted. Contributors must be at least 18."
+        },
+        {
+          "title": "Community updates",
+          "text": "Members can confirm or report deals. A confirmation does not guarantee availability."
         }
       ],
-      "privacy": "Browsing needs no account. Location is optional: your exact position stays on your phone, and only an approximate location, rounded to about 1 km, is used to find nearby deals. Contributors sign in with an email address, which is never shown to other users. SpottedWise has no analytics of its own. Adverts are non-personalised and come from Google AdMob, which receives some device and usage information; the privacy policy explains what.",
-      "pricing": "Free to download. It shows a small, non-personalised advert from Google, and an optional yearly subscription removes it.",
+      "privacy": "SpottedWise is an online community service. You can browse without an account; contributors sign in with an email address. Location search is optional. If ads are shown, Google AdMob processes some device and usage information. See the privacy policy for information on data processing, other services and your choices.",
+      "pricing": "Free to download and use. Adverts may appear. Where offered, an optional annual subscription removes adverts. The purchase screen shows the store price and subscription terms before you buy.",
       "platforms": {
         "android": {
           "status": "available",
@@ -399,15 +435,19 @@
       "support": [
         {
           "q": "Do I need an account?",
-          "a": "No. You can browse, search and save deals without one. You only sign in, with your email address, to add deals, confirm whether a deal is still on, or report one. Contributors must be 18 or over."
+          "a": "You can browse, search and save deals without an account. Sign in with your email address to contribute deals, confirmations or reports. Account holders must be 18 or over."
+        },
+        {
+          "q": "Are all offers verified?",
+          "a": "No. Deals are community submissions, and information or confirmation may be out of date. Check the offer with the business before travelling or paying."
         },
         {
           "q": "Does SpottedWise cost anything?",
-          "a": "No, it's free to download and use. It shows a small, non-personalised advert from Google. If you'd rather not see it, an optional yearly No ads subscription removes it; manage or cancel it through the app store where you subscribed."
+          "a": "Free to download and use. Adverts may appear. Where offered, an optional annual subscription removes adverts. The purchase screen shows the store price and subscription terms before you buy. Manage or cancel a subscription through the store where you bought it."
         },
         {
           "q": "A deal is wrong or has ended. What can I do?",
-          "a": "Open the deal and say it's no longer on, or report it. Reports are reviewed, and deals that are wrong are corrected or removed."
+          "a": "Open the offer and use the confirmation or reporting options. Reports can be reviewed and details corrected or removed. Always check availability with the business."
         },
         {
           "q": "I run a business. How do I correct or remove its details?",
@@ -421,7 +461,11 @@
       "card_summary": "Find and share local offers near you.",
       "display_category": "Local deals",
       "seo_title": "SpottedWise – Local Deals & Offers in the UK",
-      "seo_description": "Discover and share local offers in the UK, from food and drinks to everyday services. Download SpottedWise for Android and iPhone."
+      "seo_description": "Discover and share local offers in the UK, from food and drinks to everyday services. Download SpottedWise for Android and iPhone.",
+      "product_headline": "Find and share local deals.",
+      "purchase_summary": "Free download · Ads may appear; optional ad-free purchase where offered",
+      "product_note": "Offers are submitted by the community and may change or expire. Check the details with the business before visiting or paying.",
+      "free_download": true
     }
   ]
 }

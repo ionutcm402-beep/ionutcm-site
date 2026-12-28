@@ -115,9 +115,9 @@ SIZES = {
     "show-side":  "(max-width: 599px) 29vw, (max-width: 1023px) 222px, 180px",
     "card":       "(max-width: 699px) 100px, 168px",
     "studio-hero": "(max-width: 699px) 120px, (max-width: 899px) 156px, 210px",
-    "app-main":   "(max-width: 599px) 47vw, 284px",
-    "app-side":   "(max-width: 599px) 43vw, 262px",
-    "gallery":    "(max-width: 599px) 59vw, 265px",
+    "app-main":   "(max-width: 719px) 44vw, 230px",
+    "app-side":   "(max-width: 719px) 40vw, 200px",
+    "gallery":    "(max-width: 599px) 59vw, 232px",
     "feature":    "(max-width: 599px) 71vw, 284px",
     "privacy":    "(max-width: 599px) 65vw, 265px",
 }
@@ -133,12 +133,12 @@ def phone(sid, alt, theme="light", eager=False, extra="", ctx="gallery"):
 
 
 def download_button(row, name, cls):
-    label = "Download on the" if row["store"] == "App Store" else "Get it on"
     if not row["url"]:
         return f'<span class="{cls} studio-store-pending">{e(row["device"])} coming soon</span>'
-    return (f'<a class="{cls}" href="{e(row["url"])}" rel="noopener" aria-label="Download {e(name)} on {e(row["store"])}">'
-            f'<span class="store-copy"><span class="store-small">{label}</span><span class="store-name">{e(row["store"])}</span></span>'
-            '<span class="store-arrow" aria-hidden="true">↓</span></a>')
+    badge = "app-store" if row["key"] == "ios" else "google-play"
+    return (f'<a class="{cls}" href="{e(row["url"])}" rel="noopener" data-platform="{e(row["key"])}" '
+            f'aria-label="Download {e(name)} on {e(row["store"])}">'
+            f'<img src="{asset(f"/assets/badges/{badge}.png")}" width="600" height="200" alt="{e(row["store"])}" decoding="async"></a>')
 
 
 def store_buttons(app):
@@ -276,7 +276,7 @@ def app_card(app, heading="h2"):
     <p>{e(app.get("card_summary", app["summary"]))}</p>
     <a class="studio-learn" href="/apps/{e(slug)}" aria-label="Learn more about {e(name)}">Learn more <span aria-hidden="true">→</span></a>
   </div>
-  <div class="studio-store-row" role="group" aria-label="{e(name)} downloads">{stores}</div>
+  <div class="studio-store-row" data-download-group role="group" aria-label="{e(name)} downloads">{stores}</div>
 </li>'''
 
 
@@ -353,115 +353,78 @@ def build_apps_index():
 <section class="studio-apps studio-directory" aria-label="All apps">
   <div class="wrap studio-wrap"><ul class="studio-card-grid">{cards}</ul></div>
 </section>'''
-    page("/apps", "Apps", "All apps by ionutcm: simple, private apps for Android and iPhone.", body, "apps", body_class="studio-index")
+    page("/apps", "Apps", "Apps by ionutcm for Android and iPhone: track earnings, build habits and find local offers.", body, "apps", body_class="studio-index")
 
 
 def build_app(app):
-    slug = app["slug"]
+    slug, name = app["slug"], app["name"]
     hero = screen(app, app["hero"])
     others = [s for s in app["screens"] if s["id"] != app["hero"]]
     hero_phones = phone(hero["id"], hero["alt"], "light", eager=True, extra="phone-main", ctx="app-main")
     if others:
-        hero_phones += phone(others[0]["id"], others[0]["alt"], "light", eager=True, extra="phone-side", ctx="app-side")
-
-    gallery = "".join(f'''<li class="gallery-item">{phone(s['id'], s['alt'], 'light')}<p class="gallery-cap"><b>{e(s['title'])}</b></p></li>'''
-                      for s in app["screens"])
-    gallery_dark = "" if "dark" not in appearances(app) else "".join(f'''<li class="gallery-item">{phone(s['id'], s['alt'] + ' (dark appearance)', 'dark')}<p class="gallery-cap"><b>{e(s['title'])}</b> · Dark</p></li>'''
-                           for s in app["screens"])
-
-    if app.get("steps"):
-        rows = "".join(f'''<div class="feature-row{' flip' if i % 2 else ''}">
-      <div class="feature-shot reveal">{phone(st['screen'], screen(app, st['screen'])['alt'], 'light', ctx='feature')}</div>
-      <div class="feature-text reveal"><p class="step-num">Step {i + 1}</p><h3 class="display-sm">{e(st['title'])}</h3><p>{e(st['text'])}</p></div>
-    </div>''' for i, st in enumerate(app["steps"]))
-        rows_title = "How it works"
-    else:
-        rows = "".join(f'''<div class="feature-row{' flip' if i % 2 else ''}">
-      <div class="feature-shot reveal">{phone(s['id'], s['alt'], 'light', ctx='feature')}</div>
-      <div class="feature-text reveal"><p class="eyebrow">{e(s['title'])}</p><h3 class="display-sm">{e(s['headline'])}</h3><p>{e(s['text'])}</p></div>
-    </div>''' for i, s in enumerate(app["screens"]))
-        rows_title = "Everything in its place."
-
-    feats = "".join(f'<li class="reveal"><h3>{e(f["title"])}</h3><p>{e(f["text"])}</p></li>' for f in app["features"])
-
-    plat_cards = ""
-    for r in platform_rows(app):
-        action = (f'<a class="btn btn-primary" href="{e(r["url"])}" rel="noopener">{"Download on the" if r["store"] == "App Store" else "Get it on"} {e(r["store"])}</a>' if r["url"]
-                  else f'<span class="status">Coming soon to {e(r["store"])}</span>')
-        plat_cards += f'''<li class="plat-card"><h3>{e(r["device"])}</h3><p>{e(r["note"] or "")}</p>{action}</li>'''
-
-    body = f'''<section class="app-hero">
-  <div class="wrap app-hero-in">
-    <div class="app-hero-text">
-      {icon(app, 'lg')}
-      <p class="app-name">{e(app['name'])}</p>
-      <h1 class="display-xl app-title">{tagline_html(app['tagline'])}</h1>
-      <p class="lede">{e(app['description'])}</p>
-      <div class="app-hero-actions">{store_buttons(app)}{platform_chips(app)}</div>
+        hero_phones += phone(others[0]["id"], others[0]["alt"], "light", extra="phone-side", ctx="app-side")
+    gallery = ""
+    for theme in appearances(app):
+        for s in app["screens"]:
+            title = s["title"] + (" · Dark" if theme == "dark" else "")
+            alt = s["alt"] + (" (dark appearance)" if theme == "dark" else "")
+            full = asset(f"/assets/screens/{s['id']}-{theme}.webp")
+            gallery += f'<li class="gallery-item"><a class="product-screen-link" href="{e(full)}" aria-label="View full-size {e(name)} screenshot: {e(title)}">{phone(s["id"], alt, theme)}</a><p class="gallery-cap"><b>{e(title)}</b></p></li>'
+    feats = "".join(f'<li><h3>{e(f["title"])}</h3><p>{e(f["text"])}</p></li>' for f in app["features"])
+    questions = "".join(f'<details class="qa"><summary>{e(q["q"])}</summary><p>{e(q["a"])}</p></details>' for q in app["support"])
+    links = "".join(f'<li><a href="{e(d[0])}">{e(d[1])}</a></li>' for d in legal_docs(app))
+    note = f'<p class="product-note">{e(app["product_note"])}</p>' if app.get("product_note") else ""
+    gallery_hint = "Example data. Light and dark appearances. Select a screenshot to view it full size." if "dark" in appearances(app) else "Example data. Select a screenshot to view it full size."
+    body = f'''<section class="app-hero product-hero" aria-labelledby="product-title">
+  <div class="wrap product-hero-in">
+    <div class="product-hero-copy">
+      <a href="/apps" class="product-back">‹ All apps</a>
+      <div class="product-identity">{icon(app, 'lg')}<div><p class="product-name">{e(name)}</p><p class="product-category">{e(app.get("display_category", app["category"]))}</p></div></div>
+      <h1 id="product-title">{e(app["product_headline"])}</h1>
+      <p class="product-lead">{e(app["description"])}</p>
+      <div class="product-downloads" data-download-group role="group" aria-label="{e(name)} downloads">{store_buttons(app)}</div>
+      <p class="product-purchase-summary">{e(app["purchase_summary"])}</p>
+      {note}
     </div>
-    <div class="phones phones-{min(2, len(app['screens']))} app-hero-phones">{hero_phones}</div>
+    <div class="phones phones-{min(2, len(app["screens"]))} product-hero-phones">{hero_phones}</div>
   </div>
 </section>
-
-<section class="band band-mist" aria-labelledby="gallery-h">
+<section class="product-section product-gallery" aria-labelledby="gallery-h">
   <div class="wrap gallery-head">
-    <h2 id="gallery-h" class="display">A closer look.</h2>
+    <div><h2 id="gallery-h">Inside {e(name)}</h2><p class="product-section-caption">{e(gallery_hint)}</p></div>
     <div class="gallery-nav" hidden>
       <button type="button" class="round-btn" data-gallery-prev aria-label="Previous screenshots"><span aria-hidden="true">‹</span></button>
       <button type="button" class="round-btn" data-gallery-next aria-label="Next screenshots"><span aria-hidden="true">›</span></button>
     </div>
   </div>
-  <div class="gallery" tabindex="0" role="region" aria-label="{e(app['name'])} screenshots">
-    <ul class="gallery-track">{gallery}{gallery_dark}</ul>
-  </div>
-  <p class="wrap fine">{"Screens show example data. Light and dark follow your phone's setting." if "dark" in appearances(app) else "Screens show example data."}</p>
+  <div class="gallery" tabindex="0" role="region" aria-label="{e(name)} screenshots"><ul class="gallery-track">{gallery}</ul></div>
 </section>
-
-<section class="band band-light" aria-labelledby="rows-h">
+<section class="product-section product-capabilities" aria-labelledby="features-h">
   <div class="wrap">
-    <h2 id="rows-h" class="display center reveal">{e(rows_title)}</h2>
-    <div class="feature-rows">{rows}</div>
+    <h2 id="features-h">What you can do</h2>
+    <ul class="product-feature-grid">{feats}</ul>
   </div>
 </section>
-
-<section class="band band-mist" aria-labelledby="more-h">
+<section class="product-section product-information" aria-label="Purchases and privacy">
+  <div class="wrap product-info-grid">
+    <article class="product-info-card"><h2>Free download and purchases</h2><p>{e(app["pricing"])}</p><a class="product-text-link" href="{e(app["legal"]["terms"])}">Read the terms of use</a></article>
+    <article class="product-info-card"><h2>Privacy and data</h2><p>{e(app["privacy"])}</p><a class="product-text-link" href="{e(app["legal"]["privacy"])}">Read the privacy policy</a></article>
+  </div>
+</section>
+<section class="product-section product-faq" aria-labelledby="faq-h">
+  <div class="wrap product-faq-inner"><h2 id="faq-h">Frequently asked questions</h2><div class="qa-list">{questions}</div><a class="product-text-link" href="/support#{e(slug)}">More support and contact</a></div>
+</section>
+<section class="product-section product-final" aria-labelledby="get-h">
   <div class="wrap">
-    <h2 id="more-h" class="display-sm center reveal">Thoughtful details.</h2>
-    <ul class="principle-grid compact">{feats}</ul>
-  </div>
-</section>
-
-<section class="band band-dark privacy-band" aria-labelledby="privacy-h">
-  <div class="wrap privacy-in">
-    <div class="reveal">
-      <p class="eyebrow">Privacy</p>
-      <h2 id="privacy-h" class="display">Private by design.</h2>
-      <p class="lede">{e(app['privacy'])}</p>
-      <a class="link-arrow" href="{app['legal']['privacy']}">Read the privacy policy</a>
+    <div class="product-final-card">
+      <div class="product-final-identity">{icon(app, 'lg')}<div><h2 id="get-h">Download {e(name)}</h2><p>{e(app["purchase_summary"])}</p></div></div>
+      <div class="product-downloads" data-download-group role="group" aria-label="{e(name)} downloads">{store_buttons(app)}</div>
     </div>
-    <div class="privacy-shot reveal">{phone(hero['id'], hero['alt'] + (' (dark appearance)' if 'dark' in appearances(app) else ''), theme_for(app, 'dark'), ctx='privacy')}</div>
-  </div>
-</section>
-
-<section class="band band-light" aria-labelledby="get-h">
-  <div class="wrap">
-    <h2 id="get-h" class="display center reveal">Availability.</h2>
-    <p class="lede center narrow reveal">{e(app['pricing'])}</p>
-    <ul class="plat-grid reveal">{plat_cards}</ul>
-  </div>
-</section>
-
-<section class="band band-light tight-top help-band" aria-labelledby="help-h">
-  <div class="wrap">
-    <h2 id="help-h" class="display-sm center">Help and legal.</h2>
-    <ul class="link-cards">
-      <li><a href="/support#{slug}"><b>Support</b><span>Answers and contact</span></a></li>
-      {"".join(f'<li><a href="{d[0]}"><b>{e(d[1])}</b><span>{e(d[2])}</span></a></li>' for d in legal_docs(app))}
-    </ul>
+    <nav class="product-legal" aria-label="{e(name)} legal documents"><h2>App information and policies</h2><ul>{links}</ul></nav>
   </div>
 </section>'''
-    page(f"/apps/{slug}", app.get("seo_title", f"{app['name']} — {app['tagline']}"), app.get("seo_description", f"{app['name']}: {app['summary']}"), body, "apps",
-         body_class=f"app-product app-product-{app_tone(app)}", og_image=f"/og-{slug}.png", schema=app_schema(app), og_alt=f"{app['name']}: {app['tagline']}")
+    page(f"/apps/{slug}", app.get("seo_title", f"{name} — {app['tagline']}"), app.get("seo_description", f"{name}: {app['summary']}"), body, "apps",
+         body_class=f"app-product app-product-{app_tone(app)}", og_image=f"/og-{slug}.png", schema=app_schema(app), og_alt=f"{name}: {app['product_headline']}")
 
 
 def app_schema(app):
@@ -480,16 +443,17 @@ def app_schema(app):
            "inLanguage": "en-GB"}
     if live:
         obj["installUrl"] = live[0]["url"]
-        obj["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "GBP", "url": live[0]["url"]}
+    if live and app.get("free_download"):
+        obj["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "GBP", "description": "Free download; optional in-app purchases", "url": live[0]["url"]}
     return obj
 
 
 def build_about():
     values = [("Simplicity", "Each app does one job, and does it without fuss."),
-              ("Privacy", "Each app collects only what it needs. No analytics, and nothing is ever sold."),
+              ("Privacy", "Each app has its own privacy policy, explaining how it handles information."),
               ("Practical usefulness", "Every feature has to earn its place by solving a real, everyday problem."),
               ("Clean design", "Calm screens, clear numbers and nothing competing for your attention."),
-              ("Independence", "No investors and no growth targets. Just apps I'd want to use myself.")]
+              ("Independence", "Independent development, with a focus on everyday tools.")]
     vals = "".join(f'<li class="reveal"><h3>{e(t)}</h3><p>{e(d)}</p></li>' for t, d in values)
     body = f'''<section class="page-head">
   <div class="wrap narrow">
@@ -500,8 +464,8 @@ def build_about():
 </section>
 <section class="band band-light tight-top">
   <div class="wrap narrow prose-block reveal">
-    <p>ionutcm is one person, not a company with departments. I design, build and support every app myself, and I answer every email myself too.</p>
-    <p>My apps collect only what they need, let you start without signing up, and try to be clear about what they do. If something doesn't work the way you expect, I'd like to hear about it.</p>
+    <p>ionutcm is the name I publish my apps under. For questions or feedback about any app, contact me through the support page.</p>
+    <p>My Money and Habit Dial work offline without accounts. SpottedWise is an online service that you can browse without signing in. Each app has its own privacy policy and information about purchases.</p>
   </div>
 </section>
 <section class="band band-mist" aria-labelledby="values-h">
@@ -517,7 +481,7 @@ def build_about():
     <a class="link-arrow" href="/apps">See the apps</a>
   </div>
 </section>'''
-    page("/about", "About", "ionutcm is an independent app developer in the UK, building simple, private apps for everyday life.", body, "about")
+    page("/about", "About", "ionutcm is an independent app developer in the UK, building focused apps for everyday life.", body, "about")
 
 
 def build_support():
@@ -533,7 +497,7 @@ def build_support():
   <div class="wrap narrow">
     <p class="eyebrow">Support</p>
     <h1 class="display-xl">How can I help?</h1>
-    <p class="lede">Email me about a problem, an idea or a privacy question. I usually reply within two working days.</p>
+    <p class="lede">Email me about a problem, an idea or a privacy question.</p>
     <div class="contact-card">
       <a class="contact-mail" href="mailto:{EMAIL}">{EMAIL}</a>
       <p>Please include the app name, your phone model and what happened.</p>

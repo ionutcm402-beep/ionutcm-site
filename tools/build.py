@@ -6,6 +6,7 @@ Cloudflare serves ./public as-is (see wrangler.jsonc); there is no build step on
 so commit the regenerated ./public together with any content change.
 """
 import hashlib, html, json, os, re, shutil, datetime
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
@@ -263,6 +264,7 @@ def app_card(app, heading="h2"):
     slug, name = app["slug"], app["name"]
     category = app.get("display_category", app.get("category", "Apps"))
     stores = "".join(download_button(row, name, "studio-store store-download") for row in reversed(platform_rows(app)))
+    access = f'<p class="studio-access">{e(app["card_access"])}</p>' if app.get("card_access") else ""
     return f'''<li class="studio-card studio-card-{app_tone(app)}">
   <a class="studio-card-visual" href="/apps/{e(slug)}" aria-label="Explore {e(name)}">
     <div class="studio-card-device">{phone(hero["id"], hero["alt"], "light", ctx="card")}</div>
@@ -274,6 +276,7 @@ def app_card(app, heading="h2"):
       <span class="studio-category">{e(category)}</span>
     </div>
     <p>{e(app.get("card_summary", app["summary"]))}</p>
+    {access}
     <a class="studio-learn" href="/apps/{e(slug)}" aria-label="Learn more about {e(name)}">Learn more <span aria-hidden="true">→</span></a>
   </div>
   <div class="studio-store-row" data-download-group role="group" aria-label="{e(name)} downloads">{stores}</div>
@@ -369,16 +372,24 @@ def build_app(app):
             title = s["title"] + (" · Dark" if theme == "dark" else "")
             alt = s["alt"] + (" (dark appearance)" if theme == "dark" else "")
             full = asset(f"/assets/screens/{s['id']}-{theme}.webp")
-            gallery += f'<li class="gallery-item"><a class="product-screen-link" href="{e(full)}" aria-label="View full-size {e(name)} screenshot: {e(title)}">{phone(s["id"], alt, theme)}</a><p class="gallery-cap"><b>{e(title)}</b></p></li>'
+            gallery += f'<li class="gallery-item" data-appearance="{e(theme)}"><a class="product-screen-link" href="{e(full)}" data-screen-caption="{e(title)}" aria-label="View {e(name)} screenshot: {e(title)}">{phone(s["id"], alt, theme)}</a><p class="gallery-cap"><b>{e(title)}</b></p></li>'
     feats = "".join(f'<li><h3>{e(f["title"])}</h3><p>{e(f["text"])}</p></li>' for f in app["features"])
     questions = "".join(f'<details class="qa"><summary>{e(q["q"])}</summary><p>{e(q["a"])}</p></details>' for q in app["support"])
     links = "".join(f'<li><a href="{e(d[0])}">{e(d[1])}</a></li>' for d in legal_docs(app))
     note = f'<p class="product-note">{e(app["product_note"])}</p>' if app.get("product_note") else ""
-    gallery_hint = "Example data. Light and dark appearances. Select a screenshot to view it full size." if "dark" in appearances(app) else "Example data. Select a screenshot to view it full size."
+    gallery_hint = "Screenshots show example data. Select one to enlarge it."
+    gallery_filters = ""
+    if "dark" in appearances(app):
+        gallery_filters = '<div class="gallery-filter" data-gallery-filter role="group" aria-label="Screenshot appearance" hidden><button type="button" data-appearance-select="light" aria-pressed="true">Light</button><button type="button" data-appearance-select="dark" aria-pressed="false">Dark</button></div>'
+    viewer = """<dialog class="screen-viewer" data-screen-viewer aria-labelledby="viewer-title">
+      <div class="screen-viewer-head"><div><h3 id="viewer-title" data-viewer-title>Screenshot</h3><p class="screen-viewer-count" data-viewer-count aria-live="polite"></p></div><button type="button" class="viewer-close" data-viewer-close aria-label="Close screenshot viewer" autofocus>×</button></div>
+      <div class="screen-viewer-image"><img data-viewer-image alt="" width="780" height="1688" decoding="async"></div>
+      <div class="screen-viewer-foot"><button type="button" data-viewer-prev aria-label="Previous screenshot">‹ <span>Previous</span></button><a data-viewer-original href="#gallery-h">Open original</a><button type="button" data-viewer-next aria-label="Next screenshot"><span>Next</span> ›</button></div>
+    </dialog>"""
     body = f'''<section class="app-hero product-hero" aria-labelledby="product-title">
   <div class="wrap product-hero-in">
     <div class="product-hero-copy">
-      <a href="/apps" class="product-back">‹ All apps</a>
+      <nav class="product-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/apps">Apps</a><span aria-hidden="true">/</span><span aria-current="page">{e(name)}</span></nav>
       <div class="product-identity">{icon(app, 'lg')}<div><p class="product-name">{e(name)}</p><p class="product-category">{e(app.get("display_category", app["category"]))}</p></div></div>
       <h1 id="product-title">{e(app["product_headline"])}</h1>
       <p class="product-lead">{e(app["description"])}</p>
@@ -389,15 +400,17 @@ def build_app(app):
     <div class="phones phones-{min(2, len(app["screens"]))} product-hero-phones">{hero_phones}</div>
   </div>
 </section>
+<nav class="product-jump" aria-label="{e(name)} page sections"><div class="wrap product-jump-in"><a href="#gallery-h">Screenshots</a><a href="#features-h">Features</a><a href="#purchase-h">Pricing &amp; privacy</a><a href="#faq-h">FAQ</a><a href="#get-h">Download</a></div></nav>
 <section class="product-section product-gallery" aria-labelledby="gallery-h">
   <div class="wrap gallery-head">
     <div><h2 id="gallery-h">Inside {e(name)}</h2><p class="product-section-caption">{e(gallery_hint)}</p></div>
-    <div class="gallery-nav" hidden>
+    <div class="gallery-controls">{gallery_filters}<div class="gallery-nav" hidden>
       <button type="button" class="round-btn" data-gallery-prev aria-label="Previous screenshots"><span aria-hidden="true">‹</span></button>
       <button type="button" class="round-btn" data-gallery-next aria-label="Next screenshots"><span aria-hidden="true">›</span></button>
-    </div>
+    </div></div>
   </div>
   <div class="gallery" tabindex="0" role="region" aria-label="{e(name)} screenshots"><ul class="gallery-track">{gallery}</ul></div>
+  {viewer}
 </section>
 <section class="product-section product-capabilities" aria-labelledby="features-h">
   <div class="wrap">
@@ -405,7 +418,7 @@ def build_app(app):
     <ul class="product-feature-grid">{feats}</ul>
   </div>
 </section>
-<section class="product-section product-information" aria-label="Purchases and privacy">
+<section class="product-section product-information" id="purchase-h" aria-label="Purchases and privacy">
   <div class="wrap product-info-grid">
     <article class="product-info-card"><h2>Free download and purchases</h2><p>{e(app["pricing"])}</p><a class="product-text-link" href="{e(app["legal"]["terms"])}">Read the terms of use</a></article>
     <article class="product-info-card"><h2>Privacy and data</h2><p>{e(app["privacy"])}</p><a class="product-text-link" href="{e(app["legal"]["privacy"])}">Read the privacy policy</a></article>
@@ -418,7 +431,9 @@ def build_app(app):
   <div class="wrap">
     <div class="product-final-card">
       <div class="product-final-identity">{icon(app, 'lg')}<div><h2 id="get-h">Download {e(name)}</h2><p>{e(app["purchase_summary"])}</p></div></div>
-      <div class="product-downloads" data-download-group role="group" aria-label="{e(name)} downloads">{store_buttons(app)}</div>
+      <div class="product-final-actions"><div class="product-downloads" data-download-group role="group" aria-label="{e(name)} downloads">{store_buttons(app)}</div>
+        <div class="product-share" data-share-wrapper hidden><button type="button" class="product-share-btn" data-share-url="{SITE}/apps/{e(slug)}" data-share-title="{e(name)}">Share app link</button><p class="share-status" data-share-status role="status"></p></div>
+      </div>
     </div>
     <nav class="product-legal" aria-label="{e(name)} legal documents"><h2>App information and policies</h2><ul>{links}</ul></nav>
   </div>
@@ -442,10 +457,15 @@ def app_schema(app):
            "author": {"@type": "Person", "name": "Ionut-Catalin Munteanu", "alternateName": BRAND, "url": f"{SITE}/about"},
            "inLanguage": "en-GB"}
     if live:
-        obj["installUrl"] = live[0]["url"]
+        obj["installUrl"] = [r["url"] for r in live]
     if live and app.get("free_download"):
-        obj["offers"] = {"@type": "Offer", "price": "0", "priceCurrency": "GBP", "description": "Free download; optional in-app purchases", "url": live[0]["url"]}
-    return obj
+        obj["offers"] = [{"@type": "Offer", "price": "0", "priceCurrency": "GBP", "description": "Free download; optional in-app purchases", "url": r["url"]} for r in live]
+    del obj["@context"]
+    return {"@context": "https://schema.org", "@graph": [obj, {
+        "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": "Apps", "item": f"{SITE}/apps"},
+            {"@type": "ListItem", "position": 3, "name": app["name"], "item": f"{SITE}/apps/{app['slug']}"}]}]}
 
 
 def build_about():
@@ -486,26 +506,37 @@ def build_about():
 
 def build_support():
     sections = ""
+    app_jump = ""
     for a in APPS:
+        app_jump += f'<li><a href="#{e(a["slug"])}" data-support-jump>{icon(a, "sm")}<span>{e(a["name"])}</span><span class="support-chevron" aria-hidden="true">›</span></a></li>'
+        email_subject = e(quote(f"{a['name']} support"))
         qa = "".join(f'<details class="qa"><summary>{e(x["q"])}</summary><p>{e(x["a"])}</p></details>' for x in a["support"])
         sections += f'''<section class="support-app" id="{a['slug']}" aria-labelledby="sup-{a['slug']}">
       <div class="app-id">{icon(a, 'sm')}<h2 id="sup-{a['slug']}">{e(a['name'])}</h2></div>
       <div class="qa-list">{qa}</div>
+      <p class="support-app-contact"><a class="btn btn-ghost" href="mailto:{EMAIL}?subject={email_subject}">Email about {e(a["name"])}</a></p>
       <p class="support-links"><a href="/apps/{a['slug']}">About the app</a>{"".join(f'<a href="{d[0]}">{e(d[1])}</a>' for d in legal_docs(a))}</p>
     </section>'''
     body = f'''<section class="page-head">
   <div class="wrap narrow">
     <p class="eyebrow">Support</p>
     <h1 class="display-xl">How can I help?</h1>
-    <p class="lede">Email me about a problem, an idea or a privacy question.</p>
-    <div class="contact-card">
-      <a class="contact-mail" href="mailto:{EMAIL}">{EMAIL}</a>
-      <p>Please include the app name, your phone model and what happened.</p>
+    <p class="lede">Choose an app to find answers or contact the developer.</p>
+    <nav class="support-jump" aria-label="Choose an app"><ul>{app_jump}</ul></nav>
+    <div class="support-search" data-support-search hidden>
+      <label for="faq-search">Search questions and answers</label>
+      <div class="support-search-row"><input type="search" id="faq-search" placeholder="e.g. backup, trial, account" autocomplete="off"><button type="button" data-search-clear hidden>Clear</button></div>
+      <p class="support-search-status" data-search-status role="status"></p>
     </div>
   </div>
 </section>
 <section class="band band-light tight-top">
-  <div class="wrap narrow">{sections}</div>
+  <div class="wrap narrow"><p class="support-no-results" data-search-empty hidden>No matching answers. Try a different word or contact the developer below.</p>{sections}
+    <div class="contact-card support-contact-end">
+      <h2>Get in touch</h2><a class="contact-mail" href="mailto:{EMAIL}">{EMAIL}</a>
+      <p>Include the app name, your phone model, app version and what happened. Please do not send passwords, PINs or payment details.</p>
+    </div>
+  </div>
 </section>'''
     page("/support", "Support", "Support and contact for ionutcm apps: answers to common questions and an email address that reaches the developer.", body, "support")
 

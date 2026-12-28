@@ -96,7 +96,7 @@
         },
         "ios": {
           "status": "available",
-          "url": "https://apps.apple.com/app/id6831527770",
+          "url": "https://apps.apple.com/gb/app/my-money-pay-bills/id6831527770",
           "note": "Available on the App Store"
         }
       },
@@ -221,9 +221,9 @@
           "note": "Available on Google Play"
         },
         "ios": {
-          "status": "coming-soon",
-          "url": null,
-          "note": "In testing with TestFlight, App Store release in preparation"
+          "status": "available",
+          "url": "https://apps.apple.com/gb/app/habit-dial/id6850167372",
+          "note": "Available on the App Store"
         }
       },
       "legal": {
@@ -253,7 +253,7 @@
         },
         {
           "q": "How do I get a refund?",
-          "a": "Purchases are handled by Google Play. Request a refund through Google Play (play.google.com → Order history)."
+          "a": "Purchases are handled by the store you used. Request a refund through Google Play (play.google.com → Order history) or Apple (reportaproblem.apple.com)."
         }
       ]
     },
@@ -329,9 +329,9 @@
           "note": "Available on Google Play"
         },
         "ios": {
-          "status": "coming-soon",
-          "url": null,
-          "note": "In preparation for the App Store"
+          "status": "available",
+          "url": "https://apps.apple.com/gb/app/spottedwise/id6844724826",
+          "note": "Available on the App Store"
         }
       },
       "legal": {
@@ -395,7 +395,7 @@
         },
         {
           "q": "Does SpottedWise cost anything?",
-          "a": "No, it's free to download and use. It shows a small, non-personalised advert from Google. If you'd rather not see it, an optional yearly No ads subscription removes it; you can cancel any time in Google Play."
+          "a": "No, it's free to download and use. It shows a small, non-personalised advert from Google. If you'd rather not see it, an optional yearly No ads subscription removes it; manage or cancel it through the app store where you subscribed."
         },
         {
           "q": "A deal is wrong or has ended. What can I do?",

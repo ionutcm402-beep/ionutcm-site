@@ -1052,3 +1052,128 @@ html.viewer-open { overflow: hidden; }
   .legal-hub-productivity { --legal-tint: #352e49; }
   .legal-hub-lifestyle { --legal-tint: #402d29; }
 }
+
+/* Final design pass: complete previews, clearer rhythm and generous touch targets.
+   The app screenshots and their content remain unchanged. */
+:root { --surface: #ffffff; --card-shadow: 0 8px 25px #142a4610; }
+html { scroll-padding-top: calc(90px + env(safe-area-inset-top, 0px)); }
+main:focus { outline: none; }
+.header-in { height: 72px; }
+.nav a { min-height: 44px; display: inline-flex; align-items: center; }
+.nav a[aria-current] { box-shadow: inset 0 -2px var(--accent); }
+.studio-hero-grid { background: radial-gradient(ellipse at 83% 28%, #2c4c73 0, #192f4d 48%, #101c30 100%); }
+.studio-hero h1 { letter-spacing: -.05em; }
+.studio-hero .studio-lead { line-height: 1.6; }
+.studio-hero-copy { padding: clamp(28px, 5vw, 56px); }
+.studio-section-head { margin-bottom: 22px; }
+.studio-apps { padding-block: 8px 36px; }
+.studio-card { box-shadow: var(--card-shadow); }
+.studio-card-heading { letter-spacing: -.025em; }
+.studio-card-body .studio-card-summary { line-height: 1.6; }
+.studio-card-facts .studio-access, .studio-card-facts .studio-purchase { line-height: 1.55; }
+.studio-card-visual { height: 270px; border-radius: 15px; }
+.studio-card-device { display: flex; justify-content: center; align-items: center; gap: clamp(6px, 1.4vw, 16px); padding: 12px; }
+.studio-card-device .phone, .studio-card-productivity .studio-card-device .phone {
+  position: relative; inset: auto; width: min(43%, 112px); height: auto; max-width: none;
+  transform: none; border-color: #74849b; border-radius: 15px; padding: 3px; flex: 0 1 auto;
+  box-shadow: 0 9px 18px #172a4630;
+}
+.studio-card-device .phone img { border-radius: 11px; margin: 0; }
+.studio-resource-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.studio-resource { background: var(--surface); padding: 21px; }
+.studio-resource h2 { letter-spacing: -.02em; }
+.product-hero-in { align-items: center; }
+.product-hero h1 { letter-spacing: -.043em; line-height: 1.12; }
+.product-section { padding-block: clamp(38px, 5.5vw, 76px); }
+.product-information { padding-block: 0; }
+.product-section-caption { font-size: .9375rem; line-height: 1.6; }
+.product-feature-grid { gap: 14px; }
+.product-feature-grid li { background: var(--surface); border-radius: 18px; }
+.product-feature-grid p { line-height: 1.65; }
+.product-jump a { white-space: nowrap; }
+.product-jump-in { column-gap: 22px; }
+.product-hero-phones { gap: 3%; }
+.product-hero-phones .phone-side { margin-left: 0; transform: none; }
+.product-hero-phones .phone-main { transform: none; }
+.product-info-card, .product-final-card { border: 1px solid var(--line); }
+.product-gallery .gallery-track { padding-top: 4px; }
+.gallery-filter button { font-size: .9375rem; }
+.screen-viewer-foot { flex-wrap: wrap; }
+.screen-viewer-foot a { flex: 1 1 auto; justify-content: center; }
+.support-search input, .support-search-row button, .gallery-filter button { touch-action: manipulation; }
+.qa summary { min-height: 52px; line-height: 1.5; }
+.qa-actions a, .qa-actions button { font-size: .875rem; }
+.site-footer { padding-block: 32px calc(26px + env(safe-area-inset-bottom,0px)); }
+.site-footer h2 { font-size: .9375rem; margin-bottom: 7px; }
+.site-footer li a, .footer-legal summary, .footer-policy-all {
+  display: inline-flex; align-items: center; min-height: 40px; font-size: .875rem; line-height: 1.5;
+}
+.footer-legal summary { display: list-item; padding-block: 10px; }
+.footer-contact a, .footer-base, .contact-mail, .doc a, .support-links a { overflow-wrap: anywhere; }
+.footer-base { line-height: 1.7; font-size: .8125rem; }
+.site-footer a:hover { text-decoration: underline; }
+.site-footer nav { min-width: 0; }
+.legal-page .doc { line-height: 1.7; }
+.doc .tbl { max-width: 100%; }
+@media (min-width: 1024px) {
+  .studio-card-grid { gap: 22px; }
+  .studio-card { padding: 20px; gap: 16px; }
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .studio-card-grid { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .studio-card { grid-template-areas: "body visual" "stores visual"; grid-template-columns: minmax(0,1fr) minmax(240px,38%); grid-template-rows: auto auto; padding: 20px; gap: 12px 22px; }
+  .studio-card-visual { height: 100%; min-height: 256px; }
+  .studio-card-device .card-preview-side { display: block; }
+  .studio-card-device .phone, .studio-card-productivity .studio-card-device .phone { width: min(42%,108px); }
+  .studio-store-row { grid-area: stores; border-top: 1px solid var(--line); padding-top: 12px; justify-items: start; }
+  .studio-store-row a.store-download { justify-content: flex-start; }
+}
+@media (max-width: 699px) {
+  html { scroll-padding-top: calc(76px + env(safe-area-inset-top,0px)); }
+  .header-in { height: 64px; }
+  .studio-hero-copy { padding: 24px 20px 20px; }
+  .studio-card { grid-template-columns: minmax(0,1fr) clamp(100px,31%,150px); padding: 14px; gap: 12px; }
+  .studio-card-visual { height: 100%; min-height: 216px; }
+  .studio-card-device { padding: 5px; }
+  .studio-card-device .phone, .studio-card-productivity .studio-card-device .phone { width: min(100%,94px); max-width: 100%; }
+  .studio-card-device .card-preview-side { display: none; }
+  .studio-card-heading { font-size: clamp(1.1rem, 4.6vw,1.375rem); }
+  .studio-card-body .studio-card-summary { font-size: .925rem; }
+  .studio-card-facts .studio-access, .studio-card-facts .studio-purchase { font-size: .8125rem; }
+  .studio-category { font-size: .75rem; }
+  .studio-card-icon { flex-basis: 40px; }
+  .studio-card-icon .appicon { width: 40px; height: 40px; }
+  .studio-learn { font-size: .875rem; }
+  .studio-resource-grid { grid-template-columns: minmax(0,1fr); }
+  .studio-resource { padding: 17px; }
+  .product-hero h1 { line-height: 1.15; }
+  .product-hero-in { gap: 22px; }
+  .product-hero-phones { padding: 4px 0 12px; }
+  .product-feature-grid { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .product-feature-grid li { padding: 17px; }
+  .product-feature-grid p { font-size: .9375rem; }
+  .product-jump-in { gap: 0 17px; }
+  .product-jump a { font-size: .875rem; }
+  .site-footer li a, .footer-legal summary, .footer-policy-all { min-height: 44px; }
+}
+@media (max-width: 359px) {
+  .studio-hero-copy { padding-inline: 16px; }
+  .studio-card { grid-template-columns: minmax(0,1fr) 88px; padding: 10px; gap: 9px; }
+  .studio-card-visual { min-height: 185px; }
+  .studio-card-device .phone, .studio-card-productivity .studio-card-device .phone { width: min(100%,78px); }
+  .studio-card-icon { flex-basis: 32px; }
+  .studio-card-icon .appicon { width: 32px; height: 32px; }
+  .studio-card-heading { font-size: 1rem; }
+  .studio-card-body .studio-card-summary { font-size: .875rem; }
+  .studio-card-facts .studio-access, .studio-card-facts .studio-purchase { font-size: .75rem; }
+  .studio-card-id { gap: 7px; }
+  .studio-platform-note { font-size: .6875rem; }
+}
+@media (prefers-color-scheme: dark) {
+  :root { --surface: #182333; --card-shadow: 0 8px 25px #0003; }
+  .studio-card-device .phone { border-color: #788ba7; }
+  .studio-resource { background: var(--surface); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

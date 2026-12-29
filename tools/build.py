@@ -117,7 +117,7 @@ SIZES = {
     "hero":       "(max-width: 599px) 161px, (max-width: 819px) 193px, (max-width: 1023px) 264px, 313px",
     "show-main":  "(max-width: 599px) 38vw, (max-width: 1023px) 275px, 236px",
     "show-side":  "(max-width: 599px) 29vw, (max-width: 1023px) 222px, 180px",
-    "card":       "(max-width: 899px) 116px, 148px",
+    "card":       "(max-width: 359px) 78px, (max-width: 699px) 94px, (max-width: 1023px) 108px, 112px",
     "studio-hero": "(max-width: 699px) 120px, (max-width: 899px) 156px, 210px",
     "app-main":   "(max-width: 719px) 44vw, 230px",
     "app-side":   "(max-width: 719px) 40vw, 200px",
@@ -132,8 +132,10 @@ def phone(sid, alt, theme="light", eager=False, extra="", ctx="gallery"):
     src = f"/assets/screens/{sid}-{theme}.webp?v={VERSIONS[f'{sid}-{theme}']}"
     load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
     small = f"/assets/screens/{sid}-{theme}-480.webp?v={VERSIONS[f'{sid}-{theme}-480']}"
+
+    thumb = f"/assets/screens/{sid}-{theme}-240.webp?v={VERSIONS[f'{sid}-{theme}-240']}"
     return (f'<figure class="phone{(" " + extra) if extra else ""}"><img src="{src}" '
-            f'srcset="{small} 480w, {src} 780w" sizes="{SIZES[ctx]}" alt="{e(alt)}" '
+            f'srcset="{thumb} 240w, {small} 480w, {src} 780w" sizes="{SIZES[ctx]}" alt="{e(alt)}" '
             f'width="{SCREEN_W}" height="{SCREEN_H}" {load}></figure>')
 
 
@@ -226,9 +228,15 @@ def asset(path):
     return f"{path}?v={asset_version(os.path.join(OUT, path.lstrip('/')))}"
 
 
-def page(path, title, desc, body, current="", og_image="/og.png", body_class="", schema=None, og_alt=None):
+def page(path, title, desc, body, current="", og_image="/og.jpg", body_class="", schema=None, og_alt=None):
     canonical = SITE + ("/" if path == "/" else path)
     full_title = title if BRAND in title else f"{title} · {BRAND}"
+    share_image = SITE + og_image + "?v=" + asset_version(os.path.join(OUT, og_image.lstrip("/")))
+    image_alt = og_alt or "ionutcm apps: " + ", ".join(a["name"] for a in APPS[:3])
+    if schema is None and path != "/404":
+        schema = {"@context": "https://schema.org", "@type": "WebPage", "name": full_title,
+                  "url": canonical, "description": desc, "inLanguage": "en-GB",
+                  "isPartOf": {"@id": SITE + "/#website"}}
     doc = f'''<!doctype html>
 <html lang="en-GB">
 <head>
@@ -244,12 +252,17 @@ def page(path, title, desc, body, current="", og_image="/og.png", body_class="",
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{SITE}{og_image}">
+<meta property="og:image" content="{e(share_image)}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{e(og_alt or full_title)}">
+<meta property="og:image:alt" content="{e(image_alt)}">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(full_title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{e(share_image)}">
+<meta name="twitter:image:alt" content="{e(image_alt)}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -259,7 +272,7 @@ def page(path, title, desc, body, current="", og_image="/og.png", body_class="",
 <body{f' class="{body_class}"' if body_class else ""}>
 <a class="skip" href="#main">Skip to content</a>
 {nav(current)}
-<main id="main">
+<main id="main" tabindex="-1">
 {body}
 </main>
 {footer()}
@@ -376,7 +389,7 @@ def build_home():
         {"@type": "ItemList", "name": "Apps", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/apps/{a['slug']}", "name": a["name"]} for i, a in enumerate(APPS)]}]}
     page("/", f"{BRAND} — Thoughtfully simple apps", "Independent UK apps for Android and iPhone: track shifts and pay with My Money, build habits with Habit Dial, and discover local offers with SpottedWise.", body,
-         schema=schema, og_alt="ionutcm: thoughtfully simple apps", body_class="studio-home")
+         schema=schema, og_alt="ionutcm: My Money, Habit Dial and SpottedWise app icons and screenshots", body_class="studio-home")
 
 
 def build_apps_index():
@@ -478,7 +491,7 @@ def build_app(app):
   </div>
 </section>'''
     page(f"/apps/{slug}", app.get("seo_title", f"{name} — {app['tagline']}"), app.get("seo_description", f"{name}: {app['summary']}"), body, "apps",
-         body_class=f"app-product app-product-{app_tone(app)}", og_image=f"/og-{slug}.png", schema=app_schema(app), og_alt=f"{name}: {app['product_headline']}")
+         body_class=f"app-product app-product-{app_tone(app)}", og_image=f"/og-{slug}.jpg", schema=app_schema(app), og_alt=f"{name}: {app['product_headline']}")
 
 
 def app_schema(app):
@@ -491,7 +504,7 @@ def app_schema(app):
            "applicationCategory": {"Finance": "FinanceApplication", "Productivity": "LifestyleApplication",
                                    "Lifestyle": "LifestyleApplication"}.get(app.get("category"), "UtilitiesApplication"),
            "operatingSystem": ", ".join({"android": "Android", "ios": "iOS"}[r["key"]] for r in (live or rows)),
-           "image": f"{SITE}/og-{app['slug']}.png",
+           "image": f"{SITE}/og-{app['slug']}.jpg",
            "screenshot": [f"{SITE}/assets/screens/{s['id']}-light.webp" for s in app["screens"]],
            "author": {"@type": "Person", "name": "Ionut-Catalin Munteanu", "alternateName": BRAND, "url": f"{SITE}/about"},
            "inLanguage": "en-GB"}
@@ -677,7 +690,7 @@ def build_guide(app):
          "about": {"@type": "MobileApplication", "name": name, "url": f'{SITE}/apps/{slug}'},
          "image": f'{SITE}/og-{slug}.png'}, breadcrumbs]}
     page(path, g["seo_title"], g["summary"], body, "support",
-         body_class=f"guides-page guide-page-{app_tone(app)}", og_image=f"/og-{slug}.png", schema=schema,
+         body_class=f"guides-page guide-page-{app_tone(app)}", og_image=f"/og-{slug}.jpg", schema=schema,
          og_alt=f'{name}: {g["title"]}')
 
 
@@ -796,7 +809,7 @@ if __name__ == "__main__":
     for a in APPS:
         for s in a["screens"]:
             for t in appearances(a):
-                for suffix in ("", "-480"):
+                for suffix in ("", "-240", "-480"):
                     assert f'{s["id"]}-{t}{suffix}' in VERSIONS, f'missing screenshot {s["id"]}-{t}{suffix}.webp'
     PAGES = []
     build_home(); build_apps_index()
@@ -834,7 +847,7 @@ if __name__ == "__main__":
         for fn in files:
             if fn.endswith(".html"):
                 for img in re.findall(r'property="og:image" content="' + re.escape(SITE) + r'(/[^"]+)"', open(os.path.join(root, fn), encoding="utf-8").read()):
-                    if not os.path.exists(os.path.join(OUT, img.lstrip("/"))): missing.add(img)
+                    if not os.path.exists(os.path.join(OUT, img.split("?", 1)[0].lstrip("/"))): missing.add(img)
     if missing:
         raise SystemExit("Refusing to finish: share pictures named by pages but missing: " + ", ".join(sorted(missing)))
     print(f"built {len(PAGES)} pages into public/")

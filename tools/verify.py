@@ -82,19 +82,48 @@ def validate_link(route, target):
         return
     path = (PUBLIC / dest.lstrip("/")).resolve()
     check(PUBLIC.resolve() in path.parents and path.is_file(), f"{route}: missing asset/link {target}")
-    if path.is_file() and dest.startswith("/assets/") and value.query.startswith("v="):
+    if path.is_file() and value.query.startswith("v="):
         digest = hashlib.sha1(path.read_bytes()).hexdigest()[:10]
         check(value.query == "v=" + digest, f"{route}: wrong cache version {target}")
 
 
+titles = set()
+descriptions = set()
 for route, doc in docs.items():
     check(len(doc.attr("html", "lang")) == 1, f"{route}: missing language")
     check(sum(t == "h1" for t, _ in doc.tags) == 1, f"{route}: expected one h1")
     check(sum(t == "main" for t, _ in doc.tags) == 1, f"{route}: expected one main")
     check(len(ids[route]) == sum("id" in a for _, a in doc.tags), f"{route}: duplicate id")
+    meta = {a.get("property") or a.get("name"): a.get("content") for t, a in doc.tags if t == "meta"}
+    canonical = SITE + route
+    check(meta.get("og:url") == canonical, f"{route}: incorrect social URL")
+    check(bool(meta.get("description")), f"{route}: missing description")
+    check(meta.get("description") not in descriptions, f"{route}: duplicate description")
+    descriptions.add(meta.get("description"))
+    check(bool(meta.get("og:title")) and meta.get("og:title") not in titles, f"{route}: missing/duplicate title")
+    titles.add(meta.get("og:title"))
+    for field in ("title", "description", "image", "image:alt"):
+        check(bool(meta.get("og:" + field)) and meta.get("twitter:" + field) == meta.get("og:" + field),
+              f"{route}: missing/mismatching social field {field}")
+    share = meta.get("og:image", "")
+    check(share.startswith(SITE + "/") and urlsplit(share).path.endswith(".jpg"), f"{route}: invalid social image")
+    if share:
+        validate_link(route, share)
+    check(meta.get("og:image:width") == "1200" and meta.get("og:image:height") == "630", f"{route}: incorrect share dimensions")
+    if route == "/404":
+        check(meta.get("robots") == "noindex", "404 must be noindex")
+    else:
+        check(any(t == "link" and a.get("rel") == "canonical" and a.get("href") == canonical for t, a in doc.tags),
+              f"{route}: incorrect canonical")
+    check(any(t == "main" and a.get("id") == "main" and a.get("tabindex") == "-1" for t, a in doc.tags),
+          f"{route}: skip-navigation destination not focusable")
+
     for tag, attrs in doc.tags:
         if tag == "img":
             check("alt" in attrs, f"{route}: missing image alt")
+            if (attrs.get("src") or "").startswith("/assets/screens/"):
+                check(all(f" {w}w" in attrs.get("srcset", "") for w in (240, 480, 780)),
+                      f"{route}: screenshot lacks responsive variants")
         if "aria-labelledby" in attrs:
             for label in attrs["aria-labelledby"].split():
                 check(label in ids[route], f"{route}: invalid aria-labelledby {label}")

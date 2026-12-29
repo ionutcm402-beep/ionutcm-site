@@ -182,6 +182,25 @@ for app in APPS:
     for appearance in app.get("appearances", ["light", "dark"]):
         check(sum(g.get("data-appearance") == appearance for g in gallery) == len(app["screens"]), f"{slug}: incomplete {appearance} gallery")
 
+# A share button must always share the selected app's canonical product URL,
+# never the catalogue address, a device-specific store link or a visitor's data.
+for route in ("/", "/apps", *["/apps/" + app["slug"] for app in APPS]):
+    doc = docs[route]
+    expected_apps = APPS if route in ("/", "/apps") else [a for a in APPS if route == "/apps/" + a["slug"]]
+    count_per_app = 1 if route in ("/", "/apps") else 2
+    share_buttons = [a for t, a in doc.tags if t == "button" and "data-share-url" in a]
+    share_inputs = [a for t, a in doc.tags if t == "input" and "data-share-manual-url" in a]
+    check(len(share_buttons) == len(expected_apps) * count_per_app, f"{route}: incorrect share button count")
+    check(len(share_inputs) == len(share_buttons), f"{route}: missing manual share fallback")
+    for app in expected_apps:
+        url = SITE + "/apps/" + app["slug"]
+        buttons = [b for b in share_buttons if b["data-share-url"] == url]
+        check(len(buttons) == count_per_app, f"{route}: incorrect canonical share link for {app['slug']}")
+        for button in buttons:
+            check(button.get("data-share-title") == app["name"] and app["name"] in button.get("aria-label", ""), f"{route}: incorrect share label")
+        check(sum(i.get("value") == url and "readonly" in i for i in share_inputs) == count_per_app,
+              f"{route}: incorrect manual fallback link for {app['slug']}")
+
 all_stores = set().union(*store_sets.values()) if store_sets else set()
 for route in ("/", "/apps"):
     check(route in docs, f"{route}: missing catalogue")

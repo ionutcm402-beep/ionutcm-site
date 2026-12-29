@@ -122,33 +122,49 @@
     });
   });
 
-  // User-initiated share or clipboard action; share the fixed canonical app URL only.
+  // User-initiated native sharing, clipboard fallback, or a selectable canonical
+  // app URL. Never share the current catalogue URL or collect visitor data.
   document.querySelectorAll("[data-share-wrapper]").forEach(function (wrapper) {
     var button = wrapper.querySelector("[data-share-url]");
     var status = wrapper.querySelector("[data-share-status]");
-    var canShare = typeof navigator.share === "function";
+    var manual = wrapper.querySelector("[data-share-manual]");
+    var field = wrapper.querySelector("[data-share-manual-url]");
+    var payload = { title: button.dataset.shareTitle, url: button.dataset.shareUrl };
+    var nativeShare = typeof navigator.share === "function";
+    if (nativeShare && typeof navigator.canShare === "function") {
+      try { nativeShare = navigator.canShare(payload); } catch (_) { nativeShare = false; }
+    }
     var canCopy = navigator.clipboard && typeof navigator.clipboard.writeText === "function";
-    if (!canShare && !canCopy) return;
-    if (!canShare) button.textContent = "Copy app link";
+    if (!nativeShare) {
+      button.textContent = canCopy ? "Copy link" : "App link";
+      button.setAttribute("aria-label", (canCopy ? "Copy " : "Show ") + payload.title + " app link");
+    }
     wrapper.hidden = false;
+    function showManualLink() {
+      manual.hidden = false;
+      status.textContent = "Select and copy the link below.";
+      field.focus();
+      field.select();
+    }
     button.addEventListener("click", async function () {
       status.textContent = "";
-      if (canShare) {
+      manual.hidden = true;
+      if (nativeShare) {
         try {
-          await navigator.share({ title: button.dataset.shareTitle, url: button.dataset.shareUrl });
+          await navigator.share(payload);
           return;
         } catch (error) {
-          if (error.name === "AbortError") return;
+          if (error && error.name === "AbortError") return;
         }
       }
       if (canCopy) {
         try {
-          await navigator.clipboard.writeText(button.dataset.shareUrl);
+          await navigator.clipboard.writeText(payload.url);
           status.textContent = "Link copied.";
           return;
         } catch (_) {}
       }
-      status.textContent = "Could not share automatically. Copy the page address from your browser.";
+      showManualLink();
     });
   });
 

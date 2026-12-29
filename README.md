@@ -55,6 +55,10 @@ Until real icons exist, each app shows a monogram (`monogram`). To use a real ic
 
 After adding an icon or replacing `src/static/assets/logo-192.png`, run `python3 tools/make_images.py` (needs Pillow: `pip install pillow`). It makes the small WebP copies the pages use; without them the build falls back to the PNGs.
 
+### App sharing
+
+Every catalogue card and both download areas of an app page include a share control. It shares the fixed canonical product page URL through native sharing if supported, otherwise copies the link or shows a selectable read-only URL. It does not contact any social platform or store visitor information itself. All ordinary download and navigation links continue to work without JavaScript.
+
 ### Image performance and sharing
 
 The build uses 240, 480 and 780 pixel screenshot variants with responsive sizes and lazy loading. The full-resolution originals are still linked from galleries and guides. Run `python3 tools/make_previews.py` after replacing screenshots or icons; the script preserves the original image files and writes small thumbnails and 1200 × 630 JPEG social previews. The existing PNG share images remain valid legacy URL destinations. Social metadata uses a content hash so revised previews have a new image URL.

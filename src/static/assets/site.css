@@ -1211,3 +1211,24 @@ main:focus { outline: none; }
   .update-group-head .appicon { width: 44px; height: 44px; border-radius: 11px; }
 }
 .update-record:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Share the app, not the catalogue: visible on every app card and product page. */
+.studio-card-actions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 0 12px; margin-top: auto; }
+.studio-card-actions .studio-learn { margin: 0; padding-block: 0; min-height: 44px; }
+.app-share { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.app-share-product { margin-top: 7px; }
+.app-share[hidden], .share-manual[hidden] { display: none !important; }
+.app-share-btn { min-height: 44px; padding: 5px 10px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 9px; color: var(--accent); background: transparent; cursor: pointer; font: 650 .875rem/1.25 var(--font); white-space: nowrap; }
+.app-share-btn:hover { border-color: var(--accent); background: var(--mist); }
+.app-share-card .app-share-btn { border: 0; padding-inline: 4px; }
+.app-share-card .app-share-btn:hover { text-decoration: underline; background: transparent; }
+.app-share .share-status { margin: 0; padding: 0; font-size: .8125rem; color: var(--ink-2); line-height: 1.45; overflow-wrap: anywhere; }
+.app-share .share-status:empty { display: none; }
+.share-manual { width: 100%; min-width: 0; padding: 6px 0; }
+.share-manual label { display: block; color: var(--grey); font-size: .8125rem; font-weight: 600; }
+.share-manual input { display: block; min-width: 0; width: 100%; margin-top: 5px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); border-radius: 8px; font: 400 16px/1.4 var(--font); min-height: 44px; padding: 8px; }
+.app-share:has(.share-manual:not([hidden])), .app-share:has(.share-status:not(:empty)) { flex-basis: 100%; }
+@media (max-width: 699px) {
+  .studio-card-actions { gap: 0 8px; }
+  .app-share-card .app-share-btn { padding-inline: 2px; }
+}

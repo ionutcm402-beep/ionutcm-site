@@ -163,6 +163,19 @@ def platform_chips(app, dark=False):
     return f'<ul class="chips" aria-label="Platforms">{"".join(chips)}</ul>' if chips else ""
 
 
+def share_control(app, variant="product"):
+    """Share only the canonical app page, which has both official download links."""
+    url = f'{SITE}/apps/{app["slug"]}'
+    label = "Share" if variant == "card" else "Share app"
+    return (f'<div class="app-share app-share-{e(variant)}" data-share-wrapper hidden>'
+            f'<button type="button" class="app-share-btn" data-share-url="{e(url)}" data-share-title="{e(app["name"])}" '
+            f'aria-label="Share {e(app["name"])} app link">{label}</button>'
+            '<p class="share-status" data-share-status role="status"></p>'
+            '<div class="share-manual" data-share-manual hidden>'
+            f'<label>App link<input type="url" readonly value="{e(url)}" data-share-manual-url autocomplete="off" spellcheck="false"></label>'
+            '</div></div>')
+
+
 def faq_id(app, item):
     """Permanent link ID stored in apps.json; don't rename it when editing answer text."""
     return f'{app["slug"]}-{item["id"]}'
@@ -316,7 +329,7 @@ def app_card(app, heading="h2"):
     </div>
     <p class="studio-card-summary">{e(app.get("card_summary", app["summary"]))}</p>
     <p class="studio-card-facts">{access}{purchase}</p>
-    <a class="studio-learn" href="/apps/{e(slug)}" aria-label="Learn more about {e(name)}">App details <span aria-hidden="true">→</span></a>
+    <div class="studio-card-actions"><a class="studio-learn" href="/apps/{e(slug)}" aria-label="Learn more about {e(name)}">App details <span aria-hidden="true">→</span></a>{share_control(app, "card")}</div>
   </div>
   <a class="studio-card-visual" href="/apps/{e(slug)}#gallery-h" aria-label="See {e(name)} screenshots">
     <div class="studio-card-device">{previews}</div>
@@ -447,6 +460,7 @@ def build_app(app):
       <p class="product-lead">{e(app["description"])}</p>
       <div class="product-downloads" data-download-group role="group" aria-label="{e(name)} downloads">{store_buttons(app)}</div>
       <p class="product-purchase-summary">{e(app["purchase_summary"])}</p>
+      {share_control(app)}
       {note}
     </div>
     <div class="phones phones-{min(2, len(app["screens"]))} product-hero-phones">{hero_phones}</div>
@@ -485,7 +499,7 @@ def build_app(app):
     <div class="product-final-card">
       <div class="product-final-identity">{icon(app, 'lg')}<div><h2 id="get-h">Download {e(name)}</h2><p>{e(app["purchase_summary"])}</p></div></div>
       <div class="product-final-actions"><div class="product-downloads" data-download-group role="group" aria-label="{e(name)} downloads">{store_buttons(app)}</div>
-        <div class="product-share" data-share-wrapper hidden><button type="button" class="product-share-btn" data-share-url="{SITE}/apps/{e(slug)}" data-share-title="{e(name)}">Share app link</button><p class="share-status" data-share-status role="status"></p></div>
+        {share_control(app)}
       </div>
     </div>
     <nav class="product-legal" aria-label="{e(name)} legal documents"><h2>App information and policies</h2><ul>{links}<li><a href="/legal">All policies</a></li></ul></nav>

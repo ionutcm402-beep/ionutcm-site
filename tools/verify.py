@@ -7,6 +7,7 @@ accessibility attributes and immutable asset URLs. It does not launch a browser
 or claim that a deployment is live.
 """
 import hashlib
+import datetime
 import json
 import re
 import sys
@@ -20,6 +21,7 @@ PUBLIC = ROOT / "public"
 SITE = "https://ionutcm.com"
 APPS = [a for a in json.loads((ROOT / "content/apps.json").read_text(encoding="utf-8"))["apps"] if a.get("published")]
 GUIDES = json.loads((ROOT / "content/guides.json").read_text(encoding="utf-8"))["guides"]
+UPDATES = json.loads((ROOT / "content/updates.json").read_text(encoding="utf-8"))["records"]
 
 errors = []
 checks = 0
@@ -224,6 +226,35 @@ for slug in ("my-money", "habit-dial"):
 not_found_links = set(docs["/404"].attr("a", "href"))
 for destination in ["/", "/guides", "/support", "/legal", *["/apps/" + a["slug"] for a in APPS]]:
     check(destination in not_found_links, f"404: missing recovery link {destination}")
+
+check("/updates" in docs, "Missing app update history")
+history = docs["/updates"]
+history_links = set(history.attr("a", "href"))
+record_ids = [r["id"] for r in UPDATES]
+check(len(record_ids) == len(set(record_ids)), "Duplicate update record ID")
+apps_by_slug = {a["slug"]: a for a in APPS}
+for record in UPDATES:
+    slug = record["app"]
+    check(slug in apps_by_slug, f"Update {record['id']}: unpublished or unknown app")
+    app = apps_by_slug.get(slug, {})
+    platform = record["platform"]
+    official = app.get("platforms", {}).get(platform, {})
+    check(official.get("status") == "available" and official.get("url") == record["source_url"], f"Update {record['id']}: source does not match official store")
+    check(record["source_url"] in history_links, f"Update {record['id']}: source link missing")
+    check(record["id"] in ids["/updates"], f"Update {record['id']}: record missing")
+    check(bool(record.get("version") or record.get("updated_on")), f"Update {record['id']}: missing verified identifying detail")
+    check(bool(record.get("notes")), f"Update {record['id']}: missing notes")
+    checked = datetime.date.fromisoformat(record["checked_on"])
+    check(checked <= datetime.date.today(), f"Update {record['id']}: future verification date")
+    if record.get("updated_on"):
+        check(datetime.date.fromisoformat(record["updated_on"]) <= checked, f"Update {record['id']}: date later than verification")
+for app in APPS:
+    slug = app["slug"]
+    check(slug in ids["/updates"], f"{slug}: updates section missing")
+    check(f"/updates#{slug}" in docs[f"/apps/{slug}"].attr("a", "href"), f"{slug}: missing history link")
+    check(store_sets[slug] <= history_links, f"{slug}: missing store links in history")
+for route, doc in docs.items():
+    check("/updates" in doc.attr("a", "href"), f"{route}: missing footer app updates link")
 
 sitemap = ElementTree.parse(PUBLIC / "sitemap.xml")
 locations = {v.text for v in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}

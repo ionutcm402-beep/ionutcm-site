@@ -32,6 +32,7 @@ APPS = sorted([a for a in data["apps"] if a.get("published")], key=lambda a: a["
 guide_data = json.load(open(os.path.join(CONTENT, "guides.json"), encoding="utf-8"))
 GUIDES = {g["app"]: g for g in guide_data["guides"]}
 GUIDED_APPS = [a for a in APPS if a["slug"] in GUIDES]
+UPDATE_RECORDS = json.load(open(os.path.join(CONTENT, "updates.json"), encoding="utf-8"))["records"]
 PLATFORM_NAMES = {"android": ("Android", "Google Play"), "ios": ("iPhone", "App Store")}
 
 
@@ -201,7 +202,7 @@ def footer():
         <ul class="footer-contact"><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="tel:{PHONE_TEL}">{PHONE}</a></li></ul>
       </div>
       <nav class="footer-apps" aria-label="Apps"><h2>Apps</h2><ul>{app_links}<li><a href="/apps">All apps</a></li></ul></nav>
-      <nav class="footer-support" aria-label="Support"><h2>Support</h2><ul><li><a href="/support">App support</a></li>{'<li><a href="/guides">Getting started</a></li>' if GUIDED_APPS else ""}<li><a href="/about">About the studio</a></li></ul></nav>
+      <nav class="footer-support" aria-label="Support"><h2>Support</h2><ul><li><a href="/support">App support</a></li>{'<li><a href="/guides">Getting started</a></li>' if GUIDED_APPS else ""}<li><a href="/updates">App updates</a></li><li><a href="/about">About the studio</a></li></ul></nav>
       <nav class="footer-legal" aria-label="Legal"><h2>Legal</h2><a class="footer-policy-all" href="/legal">All policies</a><details><summary>Privacy policies</summary><ul>{privacy}<li><a href="/privacy">Website privacy</a></li></ul></details><details><summary>Terms of use</summary><ul>{terms}</ul></details></nav>
     </div>
     <p class="footer-base">© {YEAR} {BRAND}<br>{e(TRADER)}<br>Correspondence address: {e(POSTAL)}</p>
@@ -451,7 +452,7 @@ def build_app(app):
     <div class="phones phones-{min(2, len(app["screens"]))} product-hero-phones">{hero_phones}</div>
   </div>
 </section>
-<nav class="product-jump" aria-label="{e(name)} page sections"><div class="wrap product-jump-in"><a href="#gallery-h">Screenshots</a><a href="#features-h">Features</a><a href="#purchase-h">Pricing &amp; privacy</a><a href="#faq-h">FAQ</a><a href="#get-h">Download</a></div></nav>
+<nav class="product-jump" aria-label="{e(name)} page sections"><div class="wrap product-jump-in"><a href="#gallery-h">Screenshots</a><a href="#features-h">Features</a><a href="#purchase-h">Pricing &amp; privacy</a><a href="#faq-h">FAQ</a><a href="/updates#{e(slug)}">Updates</a><a href="#get-h">Download</a></div></nav>
 <section class="product-section product-gallery" aria-labelledby="gallery-h">
   <div class="wrap gallery-head">
     <div><h2 id="gallery-h">Inside {e(name)}</h2><p class="product-section-caption">{e(gallery_hint)}</p></div>
@@ -577,7 +578,7 @@ def build_support():
     <h1 class="display-xl">How can I help?</h1>
     <p class="lede">Choose an app to find answers or contact the developer.</p>
     <nav class="support-jump" aria-label="Choose an app"><ul>{app_jump}</ul></nav>
-    {f'<p class="support-guide-link"><a href="/guides">Browse all getting-started guides</a></p>' if GUIDED_APPS else ""}
+    {f'<p class="support-guide-link"><a href="/guides">Browse all getting-started guides</a> · <a href="/updates">App updates</a></p>' if GUIDED_APPS else ""}
     <div class="support-search" data-support-search hidden>
       <label for="faq-search">Search questions and answers</label>
       <div class="support-search-row"><input type="search" id="faq-search" placeholder="e.g. backup, trial, account" autocomplete="off"><button type="button" data-search-clear hidden>Clear</button></div>
@@ -688,10 +689,68 @@ def build_guide(app):
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": g["seo_title"], "url": SITE+path, "description": g["summary"], "inLanguage": "en-GB",
          "about": {"@type": "MobileApplication", "name": name, "url": f'{SITE}/apps/{slug}'},
-         "image": f'{SITE}/og-{slug}.png'}, breadcrumbs]}
+         "image": f'{SITE}/og-{slug}.jpg'}, breadcrumbs]}
     page(path, g["seo_title"], g["summary"], body, "support",
          body_class=f"guides-page guide-page-{app_tone(app)}", og_image=f"/og-{slug}.jpg", schema=schema,
          og_alt=f'{name}: {g["title"]}')
+
+
+def date_label(value):
+    date = datetime.date.fromisoformat(value)
+    return f"{date.day} {date.strftime('%B')} {date.year}"
+
+
+def build_updates():
+    """Selected store-verified records only; a repository build is not proof of a public release."""
+    groups = []
+    for app in APPS:
+        slug, name = app["slug"], app["name"]
+        records = [r for r in UPDATE_RECORDS if r["app"] == slug]
+        # Verified records retain editorial order; new entries should be prepended in updates.json.
+        cards = []
+        for record in records:
+            row = next(r for r in platform_rows(app) if r["key"] == record["platform"])
+            assert row["url"] == record["source_url"], "Update source must match the app's official store listing"
+            store = row["store"]
+            details = []
+            if record.get("version"):
+                details.append("Version " + e(record["version"]))
+            if record.get("updated_on"):
+                details.append(f'Updated <time datetime="{e(record["updated_on"])}">{date_label(record["updated_on"])}</time>')
+            heading = " · ".join(details) or "Published update notes"
+            notes = "".join(f"<li>{e(note)}</li>" for note in record["notes"])
+            checked = date_label(record["checked_on"])
+            cards.append(f"""<article class="update-record" id="{e(record['id'])}">
+  <p class="update-platform">{e(store)}</p>
+  <h3>{heading}</h3>
+  <ul class="update-notes">{notes}</ul>
+  <div class="update-source"><a href="{e(record['source_url'])}" rel="noopener">View on {e(store)}</a><span>Checked <time datetime="{e(record['checked_on'])}">{checked}</time></span></div>
+</article>""")
+        store_links = "".join(f'<a href="{e(r["url"])}" rel="noopener">View on {e(r["store"])}</a>' for r in platform_rows(app) if r["url"] and r["key"] not in {entry["platform"] for entry in records})
+        known_platforms = {r["platform"] for r in records}
+        missing = [r["store"] for r in platform_rows(app) if r["url"] and r["key"] not in known_platforms]
+        missing_info = ""
+        if missing:
+            text = "See " + " and ".join("the App Store" if store == "App Store" else store for store in missing) + " for release information not recorded here."
+            missing_info = f'<div class="update-store-links"><p>{e(text)}</p>{store_links}</div>'
+        groups.append(f"""<section class="update-group" id="{e(slug)}" aria-labelledby="updates-{e(slug)}">
+  <div class="update-group-head"><div class="app-id">{icon(app, 'lg', '52px')}<h2 id="updates-{e(slug)}">{e(name)}</h2></div><a href="/apps/{e(slug)}">App details</a></div>
+  {'<div class="update-records">' + ''.join(cards) + '</div>' if cards else ''}
+  {missing_info}
+</section>""")
+    jumps = "".join(f'<li><a href="#{e(a["slug"])}">{icon(a, "sm")}<span>{e(a["name"])}</span></a></li>' for a in APPS)
+    body = f"""<section class="guide-index-head">
+  <div class="wrap update-wrap">
+    <nav class="product-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">App updates</span></nav>
+    <h1>App updates.</h1>
+    <p class="guide-intro">Selected changes from published App Store and Google Play release notes. This is not a complete version history; the stores have the most current release information.</p>
+    <nav class="support-jump update-jump" aria-label="Updates by app"><ul>{jumps}</ul></nav>
+  </div>
+</section>
+<section class="updates-content" aria-label="Published app updates">
+  <div class="wrap update-wrap">{''.join(groups)}</div>
+</section>"""
+    page("/updates", "App updates", "Selected published update notes and official store links for My Money, Habit Dial and SpottedWise.", body, "support", body_class="updates-page")
 
 
 def build_legal_hub():
@@ -820,6 +879,7 @@ if __name__ == "__main__":
         build_guides_index()
         for a in GUIDED_APPS:
             build_guide(a)
+    build_updates()
     build_legal_hub()
     build_legal("/privacy", "website-privacy.html", "Website privacy", "The ionutcm.com website sets no cookies and uses no analytics or tracking. What the host still processes, and how emails are handled.")
     for a in APPS:

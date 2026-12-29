@@ -329,9 +329,9 @@
           "note": "Available on Google Play"
         },
         "ios": {
-          "status": "coming-soon",
-          "url": null,
-          "note": "In preparation for the App Store"
+          "status": "available",
+          "url": "https://apps.apple.com/gb/app/spottedwise/id6844724826",
+          "note": "Available on the App Store"
         }
       },
       "legal": {

@@ -57,11 +57,11 @@ After adding an icon or replacing `src/static/assets/logo-192.png`, run `python3
 
 ### App sharing
 
-Every catalogue card and both download areas of an app page include a share control. It shares the fixed canonical product page URL through native sharing if supported, otherwise copies the link or shows a selectable read-only URL. It does not contact any social platform or store visitor information itself. All ordinary download and navigation links continue to work without JavaScript.
+Every catalogue card and both download areas of an app page include a share control. It opens a branded dialog with the selected app’s original icon and canonical product page URL. Visitors can then use native sharing if supported, copy the link, or select a read-only URL. Older browsers without dialog support use the direct sharing fallback. The operating system or social platform controls its own sharing panel and may cache or choose another preview image. It does not contact any social platform or store visitor information itself. All ordinary download and navigation links continue to work without JavaScript.
 
 ### Image performance and sharing
 
-The build uses 240, 480 and 780 pixel screenshot variants with responsive sizes and lazy loading. The full-resolution originals are still linked from galleries and guides. Run `python3 tools/make_previews.py` after replacing screenshots or icons; the script preserves the original image files and writes small thumbnails and 1200 × 630 JPEG social previews. The existing PNG share images remain valid legacy URL destinations. Social metadata uses a content hash so revised previews have a new image URL.
+The build uses 240, 480 and 780 pixel screenshot variants with responsive sizes and lazy loading. The full-resolution originals are still linked from galleries and guides. Run `python3 tools/make_previews.py` after replacing screenshots or icons; the script preserves the original image files and writes small thumbnails and 1200 × 630 JPEG social previews. The existing PNG share images remain valid legacy URL destinations. Product pages and guides use app-specific favicons and a square 600 × 600 JPEG of the original app icon as their first Open Graph image, followed by the wide app preview. Twitter uses the wide preview. Run `python3 tools/make_previews.py --app-branding-only` to regenerate only app-branding assets without changing thumbnails or the website’s general preview. Social metadata uses a content hash so revised previews have a new image URL.
 
 ### App update history
 

@@ -169,7 +169,7 @@ def share_control(app, variant="product"):
     label = "Share" if variant == "card" else "Share app"
     return (f'<div class="app-share app-share-{e(variant)}" data-share-wrapper hidden>'
             f'<button type="button" class="app-share-btn" data-share-url="{e(url)}" data-share-title="{e(app["name"])}" '
-            f'aria-label="Share {e(app["name"])} app link">{label}</button>'
+            f'data-share-icon="{e(asset(app["icon"][:-4] + "-favicon-192.png"))}" aria-label="Share {e(app["name"])} app link">{label}</button>'
             '<p class="share-status" data-share-status role="status"></p>'
             '<div class="share-manual" data-share-manual hidden>'
             f'<label>App link<input type="url" readonly value="{e(url)}" data-share-manual-url autocomplete="off" spellcheck="false"></label>'
@@ -242,11 +242,50 @@ def asset(path):
     return f"{path}?v={asset_version(os.path.join(OUT, path.lstrip('/')))}"
 
 
-def page(path, title, desc, body, current="", og_image="/og.jpg", body_class="", schema=None, og_alt=None):
+def share_dialog():
+    """Single branded share sheet, reused for every app on the page."""
+    return """<dialog class="app-share-dialog" data-app-share-dialog aria-labelledby="app-share-dialog-title">
+  <div class="app-share-dialog-head">
+    <img data-app-share-dialog-icon alt="" width="68" height="68" decoding="async">
+    <h2 id="app-share-dialog-title" data-app-share-dialog-title>Share app</h2>
+    <button type="button" class="app-share-dialog-close" data-share-dialog-close aria-label="Close share options" autofocus>×</button>
+  </div>
+  <div class="app-share-dialog-body">
+    <label>App link<input type="url" readonly data-share-dialog-url autocomplete="off" spellcheck="false"></label>
+    <div class="app-share-dialog-actions">
+      <button type="button" class="btn btn-primary" data-share-dialog-native hidden>Share link</button>
+      <button type="button" class="btn btn-ghost" data-share-dialog-copy>Copy link</button>
+    </div>
+    <p class="app-share-dialog-status" data-share-dialog-status role="status"></p>
+  </div>
+</dialog>"""
+
+
+def page(path, title, desc, body, current="", og_image="/og.jpg", body_class="", schema=None, og_alt=None, app_brand=None):
     canonical = SITE + ("/" if path == "/" else path)
     full_title = title if BRAND in title else f"{title} · {BRAND}"
     share_image = SITE + og_image + "?v=" + asset_version(os.path.join(OUT, og_image.lstrip("/")))
     image_alt = og_alt or "ionutcm apps: " + ", ".join(a["name"] for a in APPS[:3])
+    if app_brand:
+        slug = app_brand["slug"]
+        icon_base = f"/assets/icons/{slug}-favicon"
+        favicon = "\n".join(
+            f'<link rel="icon" href="{asset(f"{icon_base}-{size}.png")}" type="image/png" sizes="{size}x{size}">'
+            for size in (32, 48, 192))
+        favicon += f'\n<link rel="apple-touch-icon" href="{asset(icon_base + "-180.png")}" sizes="180x180">'
+        favicon += f'\n<meta name="application-name" content="{e(app_brand["name"])}">'
+        square = f"/og-{slug}-icon.jpg"
+        square_url = SITE + square + "?v=" + asset_version(os.path.join(OUT, square.lstrip("/")))
+        og_primary = f"""<meta property="og:image" content="{e(square_url)}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="{e(app_brand["name"])} app icon">"""
+    else:
+        favicon = """<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">"""
+        og_primary = ""
     if schema is None and path != "/404":
         schema = {"@context": "https://schema.org", "@type": "WebPage", "name": full_title,
                   "url": canonical, "description": desc, "inLanguage": "en-GB",
@@ -266,6 +305,7 @@ def page(path, title, desc, body, current="", og_image="/og.jpg", body_class="",
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{canonical}">
+{og_primary}
 <meta property="og:image" content="{e(share_image)}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -277,9 +317,7 @@ def page(path, title, desc, body, current="", og_image="/og.jpg", body_class="",
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{e(share_image)}">
 <meta name="twitter:image:alt" content="{e(image_alt)}">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+{favicon}
 <link rel="stylesheet" href="/assets/site.css?v={VERSIONS['css']}">
 <script src="/assets/site.js?v={VERSIONS['js']}" defer></script>
 {jsonld(schema) if schema else ""}</head>
@@ -288,6 +326,7 @@ def page(path, title, desc, body, current="", og_image="/og.jpg", body_class="",
 {nav(current)}
 <main id="main" tabindex="-1">
 {body}
+{share_dialog() if "data-share-wrapper" in body else ""}
 </main>
 {footer()}
 </body>
@@ -506,7 +545,7 @@ def build_app(app):
   </div>
 </section>'''
     page(f"/apps/{slug}", app.get("seo_title", f"{name} — {app['tagline']}"), app.get("seo_description", f"{name}: {app['summary']}"), body, "apps",
-         body_class=f"app-product app-product-{app_tone(app)}", og_image=f"/og-{slug}.jpg", schema=app_schema(app), og_alt=f"{name}: {app['product_headline']}")
+         body_class=f"app-product app-product-{app_tone(app)}", og_image=f"/og-{slug}.jpg", schema=app_schema(app), og_alt=f"{name}: {app['product_headline']}", app_brand=app)
 
 
 def app_schema(app):
@@ -519,7 +558,7 @@ def app_schema(app):
            "applicationCategory": {"Finance": "FinanceApplication", "Productivity": "LifestyleApplication",
                                    "Lifestyle": "LifestyleApplication"}.get(app.get("category"), "UtilitiesApplication"),
            "operatingSystem": ", ".join({"android": "Android", "ios": "iOS"}[r["key"]] for r in (live or rows)),
-           "image": f"{SITE}/og-{app['slug']}.jpg",
+           "image": f"{SITE}/og-{app['slug']}-icon.jpg",
            "screenshot": [f"{SITE}/assets/screens/{s['id']}-light.webp" for s in app["screens"]],
            "author": {"@type": "Person", "name": "Ionut-Catalin Munteanu", "alternateName": BRAND, "url": f"{SITE}/about"},
            "inLanguage": "en-GB"}
@@ -706,7 +745,7 @@ def build_guide(app):
          "image": f'{SITE}/og-{slug}.jpg'}, breadcrumbs]}
     page(path, g["seo_title"], g["summary"], body, "support",
          body_class=f"guides-page guide-page-{app_tone(app)}", og_image=f"/og-{slug}.jpg", schema=schema,
-         og_alt=f'{name}: {g["title"]}')
+         og_alt=f'{name}: {g["title"]}', app_brand=app)
 
 
 def date_label(value):

@@ -112,6 +112,24 @@ for route, doc in docs.items():
     if share:
         validate_link(route, share)
     check(meta.get("og:image:width") == "1200" and meta.get("og:image:height") == "630", f"{route}: incorrect share dimensions")
+    brand = next((a for a in APPS if route in ("/apps/" + a["slug"], "/guides/" + a["slug"])), None)
+    def og_values(field):
+        return [a.get("content") for t, a in doc.tags if t == "meta" and a.get("property") == "og:" + field]
+    images = og_values("image")
+    if brand:
+        slug = brand["slug"]
+        check([urlsplit(i).path for i in images] == [f"/og-{slug}-icon.jpg", f"/og-{slug}.jpg"], f"{route}: share branding")
+        check(og_values("image:width") == ["600", "1200"] and og_values("image:height") == ["600", "630"], f"{route}: share image sizes")
+        check(og_values("image:alt")[0] == brand["name"] + " app icon", f"{route}: wrong app icon alt")
+        check(meta.get("application-name") == brand["name"], f"{route}: wrong application name")
+        for image_url in images:
+            validate_link(route, image_url)
+        base_icon = brand["icon"][:-4] + "-favicon-"
+        for size in (32, 48, 192, 180):
+            rel = "apple-touch-icon" if size == 180 else "icon"
+            check(any(t == "link" and a.get("rel") == rel and a.get("sizes") == f"{size}x{size}" and urlsplit(a.get("href", "")).path == base_icon + str(size) + ".png" for t, a in doc.tags), f"{route}: missing app icon {size}")
+    else:
+        check(len(images) == 1, f"{route}: unexpected app preview")
     if route == "/404":
         check(meta.get("robots") == "noindex", "404 must be noindex")
     else:
@@ -192,12 +210,19 @@ for route in ("/", "/apps", *["/apps/" + app["slug"] for app in APPS]):
     share_inputs = [a for t, a in doc.tags if t == "input" and "data-share-manual-url" in a]
     check(len(share_buttons) == len(expected_apps) * count_per_app, f"{route}: incorrect share button count")
     check(len(share_inputs) == len(share_buttons), f"{route}: missing manual share fallback")
+    check(sum(t == "dialog" and "data-app-share-dialog" in a for t, a in doc.tags) == 1, f"{route}: missing share dialog")
+    for tag, field in (("img", "data-app-share-dialog-icon"), ("button", "data-share-dialog-native"), ("button", "data-share-dialog-copy"), ("button", "data-share-dialog-close"), ("input", "data-share-dialog-url")):
+        check(sum(t == tag and field in a for t, a in doc.tags) == 1, f"{route}: missing dialog control {field}")
     for app in expected_apps:
         url = SITE + "/apps/" + app["slug"]
         buttons = [b for b in share_buttons if b["data-share-url"] == url]
         check(len(buttons) == count_per_app, f"{route}: incorrect canonical share link for {app['slug']}")
         for button in buttons:
             check(button.get("data-share-title") == app["name"] and app["name"] in button.get("aria-label", ""), f"{route}: incorrect share label")
+            icon = button.get("data-share-icon", "")
+            check(urlsplit(icon).path == app["icon"][:-4] + "-favicon-192.png", f"{route}: wrong share icon for {app['slug']}")
+            if icon:
+                validate_link(route, icon)
         check(sum(i.get("value") == url and "readonly" in i for i in share_inputs) == count_per_app,
               f"{route}: incorrect manual fallback link for {app['slug']}")
 

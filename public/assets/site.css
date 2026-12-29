@@ -1232,3 +1232,28 @@ main:focus { outline: none; }
   .studio-card-actions { gap: 0 8px; }
   .app-share-card .app-share-btn { padding-inline: 2px; }
 }
+
+/* App-branded share sheet — native sharing remains a visitor-initiated action. */
+html.share-dialog-open { overflow: hidden; }
+.app-share-dialog { width: min(440px, calc(100% - 32px)); max-height: 92vh; max-height: 92dvh; margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 21px; background: var(--surface); color: var(--ink); box-shadow: 0 20px 70px #0005; overflow: auto; }
+.app-share-dialog:not([open]) { display: none; }
+.app-share-dialog[open] { display: block; }
+.app-share-dialog::backdrop { background: #10182799; }
+.app-share-dialog-head { display: flex; align-items: center; gap: 14px; padding: 20px; border-bottom: 1px solid var(--line); }
+.app-share-dialog-head img { width: 68px; height: 68px; border-radius: 16px; flex: none; object-fit: cover; }
+.app-share-dialog-head h2 { font-size: clamp(1.15rem, 5vw, 1.45rem); line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: initial; min-width: 0; }
+.app-share-dialog-close { margin-left: auto; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--mist); color: var(--ink); font: 400 1.6rem/1 var(--font); cursor: pointer; }
+.app-share-dialog-body { padding: 20px; }
+.app-share-dialog-body label { display: block; color: var(--grey); font: 600 .875rem/1.5 var(--font); }
+.app-share-dialog-body input { width: 100%; min-height: 48px; display: block; margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--mist); color: var(--ink); font: 400 16px/1.4 var(--font); }
+.app-share-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+.app-share-dialog-actions .btn { flex: 1 1 120px; }
+.app-share-dialog [hidden] { display: none !important; }
+.app-share-dialog-status { font-size: .875rem; color: var(--grey); line-height: 1.45; margin-top: 12px; }
+.app-share-dialog-status:empty { display: none; }
+.app-share-dialog button:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 359px) {
+  .app-share-dialog-head, .app-share-dialog-body { padding: 15px; }
+  .app-share-dialog-head { gap: 10px; }
+  .app-share-dialog-head img { width: 54px; height: 54px; border-radius: 13px; }
+}

@@ -122,31 +122,106 @@
     });
   });
 
-  // User-initiated native sharing, clipboard fallback, or a selectable canonical
-  // app URL. Never share the current catalogue URL or collect visitor data.
+  // Show the selected app's actual icon before handing its canonical URL to the
+  // operating system. The native share sheet itself controls its own preview.
+  function supportsNativeShare(payload) {
+    if (typeof navigator.share !== "function") return false;
+    if (typeof navigator.canShare !== "function") return true;
+    try { return navigator.canShare(payload); } catch (_) { return false; }
+  }
+  var canCopyAppLink = navigator.clipboard && typeof navigator.clipboard.writeText === "function";
+  var appDialog = document.querySelector("[data-app-share-dialog]");
+  var hasAppDialog = appDialog && typeof appDialog.showModal === "function";
+  var openAppShare = null;
+  if (hasAppDialog) {
+    var appDialogIcon = appDialog.querySelector("[data-app-share-dialog-icon]");
+    var appDialogTitle = appDialog.querySelector("[data-app-share-dialog-title]");
+    var appDialogField = appDialog.querySelector("[data-share-dialog-url]");
+    var appDialogNative = appDialog.querySelector("[data-share-dialog-native]");
+    var appDialogCopy = appDialog.querySelector("[data-share-dialog-copy]");
+    var appDialogStatus = appDialog.querySelector("[data-share-dialog-status]");
+    var appDialogClose = appDialog.querySelector("[data-share-dialog-close]");
+    var activeAppShare = null;
+    openAppShare = function (button, payload) {
+      if (appDialog.open) return true;
+      appDialogTitle.textContent = "Share " + payload.title;
+      appDialogIcon.src = button.dataset.shareIcon;
+      appDialogField.value = payload.url;
+      appDialogNative.hidden = !supportsNativeShare(payload);
+      appDialogCopy.textContent = canCopyAppLink ? "Copy link" : "Select link";
+      appDialogNative.disabled = appDialogCopy.disabled = false;
+      appDialogStatus.textContent = "";
+      activeAppShare = { button: button, payload: payload, busy: false };
+      try { appDialog.showModal(); } catch (_) { activeAppShare = null; return false; }
+      document.documentElement.classList.add("share-dialog-open");
+      appDialogClose.focus();
+      return true;
+    };
+    async function copyDialogLink(selection) {
+      if (canCopyAppLink) {
+        try {
+          await navigator.clipboard.writeText(selection.payload.url);
+          if (activeAppShare === selection) appDialogStatus.textContent = "Link copied.";
+          return;
+        } catch (_) {}
+      }
+      if (activeAppShare === selection) {
+        appDialogStatus.textContent = "Select and copy the app link.";
+        appDialogField.focus();
+        appDialogField.select();
+      }
+    }
+    async function shareDialogAction(useNative) {
+      var selection = activeAppShare;
+      if (!selection || selection.busy) return;
+      selection.busy = true;
+      appDialogStatus.textContent = "";
+      appDialogNative.disabled = appDialogCopy.disabled = true;
+      try {
+        if (useNative) {
+          try {
+            await navigator.share(selection.payload);
+            if (activeAppShare === selection) appDialog.close();
+            return;
+          } catch (error) {
+            if (error && error.name === "AbortError") return;
+          }
+        }
+        await copyDialogLink(selection);
+      } finally {
+        if (activeAppShare === selection) {
+          selection.busy = false;
+          appDialogNative.disabled = appDialogCopy.disabled = false;
+        }
+      }
+    }
+    appDialogNative.addEventListener("click", function () { return shareDialogAction(true); });
+    appDialogCopy.addEventListener("click", function () { return shareDialogAction(false); });
+    appDialogClose.addEventListener("click", function () { appDialog.close(); });
+    appDialog.addEventListener("close", function () {
+      document.documentElement.classList.remove("share-dialog-open");
+      var selection = activeAppShare;
+      activeAppShare = null;
+      appDialogIcon.removeAttribute("src");
+      if (selection) selection.button.focus({ preventScroll: true });
+    });
+  }
+
+  // Older browsers without dialog support keep the direct native/copy/manual flow.
   document.querySelectorAll("[data-share-wrapper]").forEach(function (wrapper) {
     var button = wrapper.querySelector("[data-share-url]");
     var status = wrapper.querySelector("[data-share-status]");
     var manual = wrapper.querySelector("[data-share-manual]");
     var field = wrapper.querySelector("[data-share-manual-url]");
     var payload = { title: button.dataset.shareTitle, url: button.dataset.shareUrl };
-    var nativeShare = typeof navigator.share === "function";
-    if (nativeShare && typeof navigator.canShare === "function") {
-      try { nativeShare = navigator.canShare(payload); } catch (_) { nativeShare = false; }
-    }
-    var canCopy = navigator.clipboard && typeof navigator.clipboard.writeText === "function";
-    if (!nativeShare) {
-      button.textContent = canCopy ? "Copy link" : "App link";
-      button.setAttribute("aria-label", (canCopy ? "Copy " : "Show ") + payload.title + " app link");
+    var nativeShare = supportsNativeShare(payload);
+    if (!hasAppDialog && !nativeShare) {
+      button.textContent = canCopyAppLink ? "Copy link" : "App link";
+      button.setAttribute("aria-label", (canCopyAppLink ? "Copy " : "Show ") + payload.title + " app link");
     }
     wrapper.hidden = false;
-    function showManualLink() {
-      manual.hidden = false;
-      status.textContent = "Select and copy the link below.";
-      field.focus();
-      field.select();
-    }
     button.addEventListener("click", async function () {
+      if (openAppShare && openAppShare(button, payload)) return;
       status.textContent = "";
       manual.hidden = true;
       if (nativeShare) {
@@ -157,14 +232,17 @@
           if (error && error.name === "AbortError") return;
         }
       }
-      if (canCopy) {
+      if (canCopyAppLink) {
         try {
           await navigator.clipboard.writeText(payload.url);
           status.textContent = "Link copied.";
           return;
         } catch (_) {}
       }
-      showManualLink();
+      manual.hidden = false;
+      status.textContent = "Select and copy the link below.";
+      field.focus();
+      field.select();
     });
   });
 

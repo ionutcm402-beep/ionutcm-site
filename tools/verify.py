@@ -8,6 +8,7 @@ or claim that a deployment is live.
 """
 import hashlib
 import json
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -111,6 +112,10 @@ for route, doc in docs.items():
             check(False, f"{route}: invalid JSON-LD")
 
 
+legal_links = set(docs["/legal"].attr("a", "href")) if "/legal" in docs else set()
+check("/privacy" in legal_links, "Policy directory lacks website privacy")
+for route, doc in docs.items():
+    check("/legal" in doc.attr("a", "href"), f"{route}: missing policy directory navigation")
 store_sets = {}
 for app in APPS:
     slug = app["slug"]
@@ -125,6 +130,21 @@ for app in APPS:
     for destination in [app["legal"]["privacy"], app["legal"].get("terms"), *[x["path"] for x in app["legal"].get("extra", [])]]:
         if destination:
             check(destination in docs and destination in links, f"{slug}: missing policy {destination}")
+    for destination in [app["legal"]["privacy"], app["legal"].get("terms"), *[x["path"] for x in app["legal"].get("extra", [])]]:
+        if destination:
+            check(destination in legal_links, f"{slug}: policy directory lacks {destination}")
+    faq_ids = [q.get("id", "") for q in app["support"]]
+    check(len(set(faq_ids)) == len(faq_ids), f"{slug}: duplicate FAQ ID")
+    for key in faq_ids:
+        check(bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key)), f"{slug}: invalid FAQ ID {key}")
+        anchor = f"{slug}-{key}"
+        href = "/support#" + anchor
+        for page in (route, "/support"):
+            doc = docs[page]
+            check(any(t == "details" and a.get("id") == anchor and "data-faq-answer" in a
+                      for t, a in doc.tags), f"{page}: missing FAQ anchor {anchor}")
+            check(href in doc.attr("a", "href"), f"{page}: missing direct link {href}")
+            check(SITE + href in doc.attr("button", "data-copy-answer-link"), f"{page}: missing canonical copy link {href}")
     check(slug in ids.get("/support", set()), f"{slug}: missing support section")
     check("aggregateRating" not in "".join(docs[route].ld), f"{slug}: rating must not be generated without verified data")
     gallery = [a for t, a in docs[route].tags if t == "li" and "gallery-item" in a.get("class", "").split()]
@@ -169,6 +189,12 @@ if published_guides:
         check(f"/support#{slug}" in links, f"{slug}: guide lacks support destination")
         check(f"/apps/{slug}#purchase-h" in links, f"{slug}: guide lacks pricing and privacy destination")
     check("/guides" in docs["/"].attr("a", "href"), "Guides are not linked from homepage")
+
+for slug in ("my-money", "habit-dial"):
+    check(f"/support#{slug}-delete-data" in legal_links, f"{slug}: missing data deletion help")
+not_found_links = set(docs["/404"].attr("a", "href"))
+for destination in ["/", "/guides", "/support", "/legal", *["/apps/" + a["slug"] for a in APPS]]:
+    check(destination in not_found_links, f"404: missing recovery link {destination}")
 
 sitemap = ElementTree.parse(PUBLIC / "sitemap.xml")
 locations = {v.text for v in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}

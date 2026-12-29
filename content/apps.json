@@ -111,35 +111,43 @@
       "support": [
         {
           "q": "Are the pay figures exact?",
-          "a": "No. My Money calculates estimates from your entries and pay settings. Compare the figures with your employer's payslip; the app does not calculate official payroll."
+          "a": "No. My Money calculates estimates from your entries and pay settings. Compare the figures with your employer's payslip; the app does not calculate official payroll.",
+          "id": "pay-estimates"
         },
         {
           "q": "How do I get My Money Pro back on a new phone?",
-          "a": "Restore purchases using the same store account you originally used. Open My Money Pro in Settings and choose Restore purchase. Purchases made on one platform do not automatically transfer to the other."
+          "a": "Restore purchases using the same store account you originally used. Open My Money Pro in Settings and choose Restore purchase. Purchases made on one platform do not automatically transfer to the other.",
+          "id": "restore-pro"
         },
         {
           "q": "How do I move my records to a new phone?",
-          "a": "On the old phone, go to Settings → Backup & restore and save a backup file somewhere you can reach from the new phone, such as Google Drive or iCloud Drive. On the new phone, open the same screen and choose that file."
+          "a": "On the old phone, go to Settings → Backup & restore and save a backup file somewhere you can reach from the new phone, such as Google Drive or iCloud Drive. On the new phone, open the same screen and choose that file.",
+          "id": "move-records"
         },
         {
           "q": "How do I track my holiday allowance?",
-          "a": "Go to Settings → Jobs, choose the job, then Holiday Allowance → Track Allowance. Set when your holiday year starts and your allowance in days or hours. Holidays you add in the Calendar are then counted automatically."
+          "a": "Go to Settings → Jobs, choose the job, then Holiday Allowance → Track Allowance. Set when your holiday year starts and your allowance in days or hours. Holidays you add in the Calendar are then counted automatically.",
+          "id": "holiday-allowance"
         },
         {
           "q": "Can you recover my data?",
-          "a": "No. Your records are only on your phone, so there is never a copy on our side. Saving a backup regularly is the best protection."
+          "a": "No. Your records are only on your phone, so there is never a copy on our side. Saving a backup regularly is the best protection.",
+          "id": "recover-data"
         },
         {
           "q": "Does My Money show adverts?",
-          "a": "No. The current app has no adverts or analytics on Android or iPhone."
+          "a": "No. The current app has no adverts or analytics on Android or iPhone.",
+          "id": "adverts"
         },
         {
           "q": "How do I delete all my data?",
-          "a": "Uninstall My Money, or on Android clear its storage in Settings → Apps → My Money → Storage. Delete any backup files you saved as well."
+          "a": "Uninstall My Money, or on Android clear its storage in Settings → Apps → My Money → Storage. Delete any backup files you saved as well.",
+          "id": "delete-data"
         },
         {
           "q": "How do I get a refund?",
-          "a": "Purchases are handled by Google Play or Apple. Request a refund through Google Play (play.google.com → Order history) or Apple (reportaproblem.apple.com)."
+          "a": "Purchases are handled by Google Play or Apple. Request a refund through Google Play (play.google.com → Order history) or Apple (reportaproblem.apple.com).",
+          "id": "refund"
         }
       ],
       "card_summary": "Track shifts, estimated pay, bills and your wallet.",
@@ -259,31 +267,38 @@
       "support": [
         {
           "q": "What happens after the three-day trial?",
-          "a": "One habit remains free. A one-time purchase unlocks all eight. There is no subscription."
+          "a": "One habit remains free. A one-time purchase unlocks all eight. There is no subscription.",
+          "id": "trial"
         },
         {
           "q": "How do I restore the lifetime unlock on a new phone?",
-          "a": "Open Habit Dial on the new phone and tap Settings → Restore purchase, signed in to the same Google account (Android) or Apple Account (iPhone) you bought it with. A purchase on Android doesn't carry over to iPhone, or the other way round."
+          "a": "Open Habit Dial on the new phone and tap Settings → Restore purchase, signed in to the same Google account (Android) or Apple Account (iPhone) you bought it with. A purchase on Android doesn't carry over to iPhone, or the other way round.",
+          "id": "restore-purchase"
         },
         {
           "q": "How do I move my habits to a new phone?",
-          "a": "Export a backup file in Habit Dial's Settings and keep it somewhere you can access from the new phone, then restore it there. Habit Dial does not automatically sync your habits to the cloud."
+          "a": "Export a backup file in Habit Dial's Settings and keep it somewhere you can access from the new phone, then restore it there. Habit Dial does not automatically sync your habits to the cloud.",
+          "id": "move-habits"
         },
         {
           "q": "I forgot my App Lock PIN.",
-          "a": "Try biometric unlock if you enabled it. If you cannot unlock the app, you may need to clear the app data on Android or delete and reinstall the app on iPhone. This can delete your habits unless you have a backup. Keep a copy of any backup files before resetting."
+          "a": "Try biometric unlock if you enabled it. If you cannot unlock the app, you may need to clear the app data on Android or delete and reinstall the app on iPhone. This can delete your habits unless you have a backup. Keep a copy of any backup files before resetting.",
+          "id": "forgot-pin"
         },
         {
           "q": "Why didn’t my reminder arrive?",
-          "a": "Check your phone's notification permissions for Habit Dial and your reminder schedule. On Android, battery-saving settings can delay notifications. Reminders for habits already marked complete may be skipped."
+          "a": "Check your phone's notification permissions for Habit Dial and your reminder schedule. On Android, battery-saving settings can delay notifications. Reminders for habits already marked complete may be skipped.",
+          "id": "reminders"
         },
         {
           "q": "How do I delete all my data?",
-          "a": "In Habit Dial, use Settings → Delete all data. Uninstalling also removes the app's local habit data. Delete any backup files you exported if you want to remove those copies as well."
+          "a": "In Habit Dial, use Settings → Delete all data. Uninstalling also removes the app's local habit data. Delete any backup files you exported if you want to remove those copies as well.",
+          "id": "delete-data"
         },
         {
           "q": "How do I get a refund?",
-          "a": "Purchases are handled by the store you used. Request a refund through Google Play (play.google.com → Order history) or Apple (reportaproblem.apple.com)."
+          "a": "Purchases are handled by the store you used. Request a refund through Google Play (play.google.com → Order history) or Apple (reportaproblem.apple.com).",
+          "id": "refund"
         }
       ],
       "card_summary": "Build routines. See your progress on a monthly dial.",
@@ -439,27 +454,33 @@
       "support": [
         {
           "q": "Do I need an account?",
-          "a": "You can browse, search and save deals without an account. Sign in with your email address to contribute deals, confirmations or reports. Account holders must be 18 or over."
+          "a": "You can browse, search and save deals without an account. Sign in with your email address to contribute deals, confirmations or reports. Account holders must be 18 or over.",
+          "id": "account"
         },
         {
           "q": "Are all offers verified?",
-          "a": "No. Deals are community submissions, and information or confirmation may be out of date. Check the offer with the business before travelling or paying."
+          "a": "No. Deals are community submissions, and information or confirmation may be out of date. Check the offer with the business before travelling or paying.",
+          "id": "offer-accuracy"
         },
         {
           "q": "Does SpottedWise cost anything?",
-          "a": "Free to download and use. Adverts may appear. Where offered, an optional annual subscription removes adverts. The purchase screen shows the store price and subscription terms before you buy. Manage or cancel a subscription through the store where you bought it."
+          "a": "Free to download and use. Adverts may appear. Where offered, an optional annual subscription removes adverts. The purchase screen shows the store price and subscription terms before you buy. Manage or cancel a subscription through the store where you bought it.",
+          "id": "cost"
         },
         {
           "q": "A deal is wrong or has ended. What can I do?",
-          "a": "Open the offer and use the confirmation or reporting options. Reports can be reviewed and details corrected or removed. Always check availability with the business."
+          "a": "Open the offer and use the confirmation or reporting options. Reports can be reviewed and details corrected or removed. Always check availability with the business.",
+          "id": "report-offer"
         },
         {
           "q": "I run a business. How do I correct or remove its details?",
-          "a": "Email contact@ionutcm.com with the business name and address and what needs to change."
+          "a": "Email contact@ionutcm.com with the business name and address and what needs to change.",
+          "id": "business-details"
         },
         {
           "q": "How do I delete my account?",
-          "a": "In the app, sign in and go to Settings › Account › Delete my account. Or email contact@ionutcm.com from the address you sign in with, with the subject \"Delete my SpottedWise account\"."
+          "a": "In the app, sign in and go to Settings › Account › Delete my account. Or email contact@ionutcm.com from the address you sign in with, with the subject \"Delete my SpottedWise account\".",
+          "id": "delete-account"
         }
       ],
       "card_summary": "Find and share local offers near you.",

@@ -160,6 +160,21 @@ def platform_chips(app, dark=False):
     return f'<ul class="chips" aria-label="Platforms">{"".join(chips)}</ul>' if chips else ""
 
 
+def faq_id(app, item):
+    """Permanent link ID stored in apps.json; don't rename it when editing answer text."""
+    return f'{app["slug"]}-{item["id"]}'
+
+
+def faq_item(app, item):
+    anchor = faq_id(app, item)
+    url = f"/support#{anchor}"
+    return (f'<details class="qa" id="{e(anchor)}" data-faq-answer><summary>{e(item["q"])}</summary>'
+            f'<p class="qa-answer">{e(item["a"])}</p>'
+            f'<div class="qa-actions"><a href="{e(url)}" aria-label="Direct link to: {e(item["q"])}">Direct link</a>'
+            f'<button type="button" data-copy-answer-link="{e(SITE + url)}" aria-label="Copy link to: {e(item["q"])}" hidden>Copy answer link</button>'
+            '<span class="qa-copy-status" data-answer-status role="status"></span></div></details>')
+
+
 def nav(current):
     items = [("/apps", "Apps", "apps"), ("/about", "About", "about"), ("/support", "Support", "support")]
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if current == k else ""}>{t}</a>' for h, t, k in items)
@@ -185,7 +200,7 @@ def footer():
       </div>
       <nav class="footer-apps" aria-label="Apps"><h2>Apps</h2><ul>{app_links}<li><a href="/apps">All apps</a></li></ul></nav>
       <nav class="footer-support" aria-label="Support"><h2>Support</h2><ul><li><a href="/support">App support</a></li>{'<li><a href="/guides">Getting started</a></li>' if GUIDED_APPS else ""}<li><a href="/about">About the studio</a></li></ul></nav>
-      <nav class="footer-legal" aria-label="Legal"><h2>Legal</h2><details><summary>Privacy policies</summary><ul>{privacy}<li><a href="/privacy">Website privacy</a></li></ul></details><details><summary>Terms of use</summary><ul>{terms}</ul></details></nav>
+      <nav class="footer-legal" aria-label="Legal"><h2>Legal</h2><a class="footer-policy-all" href="/legal">All policies</a><details><summary>Privacy policies</summary><ul>{privacy}<li><a href="/privacy">Website privacy</a></li></ul></details><details><summary>Terms of use</summary><ul>{terms}</ul></details></nav>
     </div>
     <p class="footer-base">© {YEAR} {BRAND}<br>{e(TRADER)}<br>Correspondence address: {e(POSTAL)}</p>
   </div>
@@ -349,7 +364,7 @@ def build_home():
   <div class="wrap studio-wrap"><div class="studio-resource-grid">
     {'<a href="/guides" class="studio-resource"><div><h2>Getting started</h2><p>Step-by-step guides with actual app screens.</p></div><span aria-hidden="true">→</span></a>' if GUIDED_APPS else ""}
     <a href="/support" class="studio-resource"><div><h2>App support</h2><p>Find answers or contact the developer.</p></div><span aria-hidden="true">→</span></a>
-    <a href="/privacy" class="studio-resource"><div><h2>Privacy information</h2><p>Read the website and individual app policies.</p></div><span aria-hidden="true">→</span></a>
+    <a href="/legal" class="studio-resource"><div><h2>Privacy and policies</h2><p>Find website privacy, app terms and other policies.</p></div><span aria-hidden="true">→</span></a>
   </div></div>
 </section>'''
 
@@ -397,7 +412,7 @@ def build_app(app):
     if slug in GUIDES:
         guide = GUIDES[slug]
         guide_callout = f'<a class="product-guide-link" href="/guides/{e(slug)}"><div><h3>Getting started</h3><p>{e(guide["title"])}</p></div><span aria-hidden="true">→</span></a>'
-    questions = "".join(f'<details class="qa"><summary>{e(q["q"])}</summary><p>{e(q["a"])}</p></details>' for q in app["support"])
+    questions = "".join(faq_item(app, q) for q in app["support"])
     links = "".join(f'<li><a href="{e(d[0])}">{e(d[1])}</a></li>' for d in legal_docs(app))
     note = f'<p class="product-note">{e(app["product_note"])}</p>' if app.get("product_note") else ""
     gallery_hint = "Screenshots show example data. Select one to enlarge it."
@@ -459,7 +474,7 @@ def build_app(app):
         <div class="product-share" data-share-wrapper hidden><button type="button" class="product-share-btn" data-share-url="{SITE}/apps/{e(slug)}" data-share-title="{e(name)}">Share app link</button><p class="share-status" data-share-status role="status"></p></div>
       </div>
     </div>
-    <nav class="product-legal" aria-label="{e(name)} legal documents"><h2>App information and policies</h2><ul>{links}</ul></nav>
+    <nav class="product-legal" aria-label="{e(name)} legal documents"><h2>App information and policies</h2><ul>{links}<li><a href="/legal">All policies</a></li></ul></nav>
   </div>
 </section>'''
     page(f"/apps/{slug}", app.get("seo_title", f"{name} — {app['tagline']}"), app.get("seo_description", f"{name}: {app['summary']}"), body, "apps",
@@ -535,7 +550,7 @@ def build_support():
         app_jump += f'<li><a href="#{e(a["slug"])}" data-support-jump>{icon(a, "sm")}<span>{e(a["name"])}</span><span class="support-chevron" aria-hidden="true">›</span></a></li>'
         email_subject = e(quote(f"{a['name']} support"))
         guide_link = f'<p class="support-guide-link"><a href="/guides/{e(a["slug"])}">Read the getting-started guide</a></p>' if a["slug"] in GUIDES else ""
-        qa = "".join(f'<details class="qa"><summary>{e(x["q"])}</summary><p>{e(x["a"])}</p></details>' for x in a["support"])
+        qa = "".join(faq_item(a, x) for x in a["support"])
         sections += f'''<section class="support-app" id="{a['slug']}" aria-labelledby="sup-{a['slug']}">
       <div class="app-id">{icon(a, 'sm')}<h2 id="sup-{a['slug']}">{e(a['name'])}</h2></div>
       {guide_link}
@@ -666,6 +681,47 @@ def build_guide(app):
          og_alt=f'{name}: {g["title"]}')
 
 
+def build_legal_hub():
+    """Directory only: link to the existing policy pages without rewriting their contents."""
+    groups = ""
+    all_docs = [("Website privacy", "/privacy")]
+    for app in APPS:
+        slug, name = app["slug"], app["name"]
+        docs = legal_docs(app)
+        rows = ""
+        for path, label, summary, _fragment, title, _desc in docs:
+            all_docs.append((title, path))
+            rows += f'<li><a href="{e(path)}"><div><strong>{e(label)}</strong><p>{e(summary)}</p></div><span aria-hidden="true">→</span></a></li>'
+        if any(q["id"] == "delete-data" for q in app["support"]):
+            rows += f'<li><a href="/support#{e(slug)}-delete-data"><div><strong>Delete local app data</strong><p>Instructions in app support</p></div><span aria-hidden="true">→</span></a></li>'
+        groups += f'''<section class="legal-hub-card legal-hub-{app_tone(app)}{' legal-hub-wide' if len(docs)>3 else ''}" aria-labelledby="legal-{e(slug)}">
+      <div class="legal-hub-identity">{icon(app, "lg", "52px")}<h2 id="legal-{e(slug)}">{e(name)}</h2></div>
+      <ul class="legal-hub-list">{rows}</ul>
+    </section>'''
+    body = f'''<section class="legal-hub-head">
+  <div class="wrap legal-hub-wrap">
+    <nav class="product-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Legal</span></nav>
+    <h1>Privacy, terms and policies.</h1>
+    <p class="legal-hub-intro">Find the privacy information, terms of use and other policies for each app and for this website.</p>
+  </div>
+</section>
+<section class="legal-hub-content" aria-label="Policies by app">
+  <div class="wrap legal-hub-wrap">
+    <a class="legal-hub-site" href="/privacy"><div><h2>Website privacy</h2><p>Information about this website and its hosting.</p></div><span aria-hidden="true">→</span></a>
+    <div class="legal-hub-grid">{groups}</div>
+    <div class="legal-hub-contact"><div><h2>Privacy or account questions?</h2><p>For help with an app or a policy, use the support page or email the developer.</p></div><a class="btn btn-ghost" href="/support">App support</a><a class="btn btn-ghost" href="mailto:{EMAIL}">Email developer</a></div>
+  </div>
+</section>'''
+    schema = {"@context":"https://schema.org","@graph":[
+        {"@type":"CollectionPage","name":"Privacy, terms and policies","url":f"{SITE}/legal","inLanguage":"en-GB",
+         "description":"Directory of privacy policies, terms of use and other policies for ionutcm apps and website."},
+        {"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i+1,"name":title,"url":SITE+path} for i,(title,path) in enumerate(all_docs)]},
+        {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+"/"},
+            {"@type":"ListItem","position":2,"name":"Legal","item":SITE+"/legal"}]}]}
+    page("/legal", "Privacy, terms and policies", "Find all privacy policies, terms of use, community policies and account deletion information for ionutcm apps and website.", body,
+         body_class="legal-hub-page", schema=schema, og_alt="ionutcm privacy, terms and policies")
+
+
 def build_legal(path, fragment, title, desc, app=None, side=""):
     body_html = open(os.path.join(CONTENT, "legal", fragment), encoding="utf-8").read()
     if "<!--APP_POLICY_LIST-->" in body_html:
@@ -684,6 +740,7 @@ def build_legal(path, fragment, title, desc, app=None, side=""):
                 + f'<a href="/apps/{app["slug"]}">About {e(app["name"])}</a></nav>')
     body = f'''<section class="legal">
   <div class="wrap narrow">
+    <a class="legal-back" href="/legal">‹ All policies</a>
     {side}
     <article class="doc">
 {body_html}
@@ -696,16 +753,23 @@ def build_legal(path, fragment, title, desc, app=None, side=""):
 
 
 def build_404():
-    body = '''<section class="page-head notfound">
-  <div class="wrap narrow center">
-    <p class="eyebrow">404</p>
-    <h1 class="display-xl">This page doesn't exist.</h1>
-    <p class="lede">The link may be old or mistyped.</p>
-    <div class="btn-row"><a class="btn btn-primary" href="/">Go to the home page</a><a class="btn btn-ghost" href="/apps">See the apps</a></div>
+    apps = "".join(f'<li><a href="/apps/{e(a["slug"])}">{icon(a,"sm")}<span>{e(a["name"])}</span><span aria-hidden="true">›</span></a></li>' for a in APPS)
+    body = f'''<section class="notfound-improved">
+  <div class="wrap narrow">
+    <p class="notfound-code">404 · Page not found</p>
+    <h1 class="display-xl">We couldn't find that page.</h1>
+    <p class="lede">The link may be old or mistyped. You can still find our apps, guides, support and policies below.</p>
+    <a class="btn btn-primary" href="/">Go to the home page</a>
+    <div class="notfound-options"><h2>Find an app</h2><ul class="notfound-apps">{apps}</ul>
+      <h2>Other useful pages</h2><ul class="notfound-links"><li><a href="/apps">All apps</a></li>
+        {'<li><a href="/guides">Getting-started guides</a></li>' if GUIDED_APPS else ""}
+        <li><a href="/support">App support</a></li><li><a href="/legal">Privacy and policies</a></li></ul>
+    </div>
   </div>
 </section>'''
-    page("/404", "Page not found", "This page doesn't exist.", body)
+    page("/404", "Page not found", "This page doesn't exist. Find the apps, guides, support or policies.", body)
     PAGES.remove("/404")
+
 
 # ------------------------------------------------------------------ run
 if __name__ == "__main__":
@@ -743,6 +807,7 @@ if __name__ == "__main__":
         build_guides_index()
         for a in GUIDED_APPS:
             build_guide(a)
+    build_legal_hub()
     build_legal("/privacy", "website-privacy.html", "Website privacy", "The ionutcm.com website sets no cookies and uses no analytics or tracking. What the host still processes, and how emails are handled.")
     for a in APPS:
         for path, _l, _s, frag, title, desc in legal_docs(a):

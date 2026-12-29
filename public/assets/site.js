@@ -165,6 +165,23 @@
     });
   });
 
+  // Copy the fixed canonical support answer link only when a visitor requests it.
+  // The ordinary link remains available even if the Clipboard API is unsupported.
+  document.querySelectorAll("[data-copy-answer-link]").forEach(function (button) {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") return;
+    var status = button.parentElement.querySelector("[data-answer-status]");
+    button.hidden = false;
+    button.addEventListener("click", async function () {
+      status.textContent = "";
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyAnswerLink);
+        status.textContent = "Answer link copied.";
+      } catch (_) {
+        status.textContent = "Could not copy. Use the direct link.";
+      }
+    });
+  });
+
   // Local-only support search. The typed query never leaves the page.
   var search = document.querySelector("[data-support-search]");
   if (search) {
@@ -180,7 +197,10 @@
         var matches = 0;
         var appName = app.querySelector("h2").textContent.toLowerCase();
         app.querySelectorAll(".qa").forEach(function (question) {
-          var text = appName + " " + question.textContent.toLowerCase();
+          var summary = question.querySelector("summary");
+          var answer = question.querySelector(".qa-answer");
+          var text = appName + " " + (summary ? summary.textContent : "") + " " + (answer ? answer.textContent : "");
+          text = text.toLowerCase();
           var visible = terms.every(function (term) { return text.indexOf(term) !== -1; });
           question.hidden = !visible;
           if (visible) matches++;
@@ -202,4 +222,23 @@
     search.hidden = false;
     filter();
   }
+
+  // A direct answer URL opens that exact answer. Existing section and guide anchors
+  // keep their normal behaviour, and without JavaScript the summary is still visible.
+  function openHashAnswer() {
+    var hash = window.location && window.location.hash;
+    if (!hash || hash.length < 2) return;
+    var id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch (_) { return; }
+    var details = document.getElementById(id);
+    if (!details || !details.hasAttribute("data-faq-answer")) return;
+    details.open = true;
+    function scrollToAnswer() {
+      if (typeof details.scrollIntoView === "function") details.scrollIntoView({ block: "start", behavior: "auto" });
+    }
+    if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(scrollToAnswer);
+    else scrollToAnswer();
+  }
+  window.addEventListener("hashchange", openHashAnswer);
+  openHashAnswer();
 })();
